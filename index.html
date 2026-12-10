@@ -78,9 +78,9 @@
   dialog.aviso input:focus-visible { outline:3px solid var(--acento-texto); outline-offset:1px; }
   dialog.aviso .enviar { background:var(--acento); color:#10201a; border:2px solid var(--acento); }
   dialog.aviso .enviar:disabled { opacity:.4; cursor:default; }
-  #avisoGuardar { position:relative; }
-  #avisoGuardar h2 { padding-right:40px; }
-  dialog.aviso .cerrar-x { position:absolute; top:10px; right:10px; width:44px; min-height:44px; padding:0; border:0; background:transparent; color:var(--suave); font-size:28px; line-height:1; font-weight:normal; }
+  dialog.aviso .aviso-cabecera { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:-8px -8px 12px 0; }
+  dialog.aviso .aviso-cabecera h2 { margin:0; }
+  dialog.aviso .cerrar-x { flex:none; width:44px; min-height:44px; padding:0; border:0; background:transparent; color:var(--suave); font-size:28px; line-height:1; font-weight:normal; }
   dialog.aviso .cerrar-x:hover { color:var(--texto); }
   dialog.aviso .estado { min-height:22px; margin:0 0 10px; font-size:14px; color:var(--acento-texto); }  @media (max-width:560px){ .ejemplo { margin-left:0; overflow-x:auto; } }
   @media (max-width:560px){ .opciones, .devolucion { margin-left:0; } .devolucion { min-height:108px; } }
@@ -116,11 +116,12 @@
     </div>
   </form>
 </dialog>
-<dialog class="aviso" id="avisoGuardar" aria-labelledby="guardarTitulo" aria-describedby="guardarTexto">
+<dialog class="aviso" id="avisoGuardar" aria-labelledby="guardarTitulo">
   <form method="dialog">
-    <button class="cerrar-x" type="button" id="guardarCerrar" aria-label="Cerrar">&times;</button>
-    <h2 id="guardarTitulo">Guardar respuestas</h2>
-    <p id="guardarTexto"></p>
+    <div class="aviso-cabecera">
+      <h2 id="guardarTitulo">Guardar respuestas</h2>
+      <button class="cerrar-x" type="button" id="guardarCerrar" aria-label="Cerrar">&times;</button>
+    </div>
     <label>Tu nombre<input id="guardarNombre" maxlength="60" autocomplete="name"></label>
     <p class="estado" id="guardarEstado" role="status"></p>
     <div class="acciones">
@@ -440,13 +441,9 @@ function linkG() {
 function habilitarG() {
   const listo = nombreG.value.trim().length > 0 && Object.keys(respuestas).length > 0;
   avisoG.querySelectorAll('.enviar').forEach(b => b.disabled = !listo);
-  if (!listo && Object.keys(respuestas).length) estadoG.textContent = 'Escribí tu nombre para continuar.';
+  if (!listo) estadoG.textContent = Object.keys(respuestas).length ? 'Escribí tu nombre para continuar.' : 'Todavía no respondiste ningún enunciado.';
 }
 document.getElementById('guardar').onclick = () => {
-  const { hechas, ok } = contar();
-  document.getElementById('guardarTexto').textContent = hechas
-    ? 'Se arma un link con tus ' + hechas + ' respuestas (' + ok + ' correctas). Mandáselo a tu profe: al abrirlo ve tus respuestas.'
-    : 'Todavía no respondiste ningún enunciado.';
   try { nombreG.value = localStorage.getItem(CLAVE + '-nombre') || ''; } catch (e) {}
   estadoG.textContent = ''; habilitarG(); avisoG.showModal(); nombreG.focus();
 };
