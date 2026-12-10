@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ejercicio 1: la tabla</title>
+<style>
+  :root {
+    --fondo:#141d18; --tarjeta:#1d2a23; --borde:#2c3f34; --cabecera:#173527;
+    --texto:#e4ece3; --suave:#a8bba9; --acento:#4fb37a; --acento-texto:#8fd9ad;
+    --acento-fondo:rgba(79,179,122,.14); --rojo:#d96b6b; --rojo-fondo:rgba(217,107,107,.14);
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:Arial, Helvetica, sans-serif; color:var(--texto); background:var(--fondo); line-height:1.5; }
+  header { position:sticky; top:0; z-index:5; background:var(--cabecera); padding:14px 20px; display:flex; align-items:center; border-bottom:1px solid var(--borde); }
+  header h1 { margin:0; font-size:22px; }
+  main { max-width:860px; margin:0 auto; padding:20px 16px 60px; display:flex; flex-direction:column; gap:18px; }
+  h2 { margin:8px 0 0; font-size:19px; }
+  .tarjeta { background:var(--tarjeta); border:1px solid var(--borde); border-radius:8px; padding:16px 18px; scroll-margin-top:90px; }
+  .tarjeta h3 { margin:0 0 4px; font-size:18px; }
+  .puntos { color:var(--suave); font-size:14px; margin:0 0 12px; }
+  table.consignas { width:100%; border-collapse:collapse; font-size:15px; }
+  table.consignas th, table.consignas td { text-align:left; vertical-align:top; padding:10px 12px; border-bottom:1px solid var(--borde); }
+  table.consignas th { color:var(--suave); font-weight:normal; font-size:13px; }
+  table.consignas td:first-child { font-weight:bold; white-space:nowrap; }
+  table.consignas a { color:var(--acento-texto); }
+  .cita { font-style:italic; }
+  .nota { color:var(--suave); font-size:13px; }
+  ol.pasos { margin:0; padding-left:22px; display:flex; flex-direction:column; gap:8px; }
+  .ruta { display:inline-block; padding:1px 8px; border-radius:4px; background:#111915; border:1px solid var(--borde); font-size:14px; white-space:nowrap; }
+  code { font-family:Consolas, "DejaVu Sans Mono", monospace; background:#fff; color:#000; padding:1px 6px; border-radius:3px; font-size:14px; }
+  .resta { margin-top:14px; padding:10px 14px; border-radius:6px; background:var(--rojo-fondo); border-left:4px solid var(--rojo); }
+  .resta b { color:#f0a3a3; }
+  .resta ul { margin:4px 0 0; padding-left:20px; }
+  @media (max-width:600px) {
+    table.consignas thead { display:none; }
+    table.consignas tr { display:block; border-bottom:1px solid var(--borde); padding:8px 0; }
+    table.consignas td { display:block; border:0; padding:2px 0; white-space:normal; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } * { animation:none !important; transition:none !important; } }
+  .titulo { display:flex; align-items:center; gap:12px; min-width:0; }
+  .menu-btn { flex:none; width:44px; height:44px; display:grid; place-items:center; border:2px solid var(--borde); border-radius:6px; background:transparent; color:var(--texto); cursor:pointer; }
+  .menu-btn:hover { border-color:var(--acento); background:var(--acento-fondo); }
+  dialog.menu { margin:0; inset:0 auto 0 0; height:100dvh; max-height:none; width:min(300px, 85vw); padding:0; border:0; border-right:1px solid var(--borde); background:var(--tarjeta); color:var(--texto); }
+  dialog.menu::backdrop { background:rgba(8,12,10,.7); }
+  dialog.menu[open] { animation:menuEntra .18s ease-out; }
+  @keyframes menuEntra { from { transform:translateX(-100%); } to { transform:none; } }
+  .menu-cabecera { display:flex; justify-content:flex-end; padding:8px; background:var(--cabecera); border-bottom:1px solid var(--borde); }
+  .menu-x { width:44px; height:44px; border:0; background:transparent; color:var(--suave); font-size:28px; line-height:1; cursor:pointer; }
+  .menu-x:hover { color:var(--texto); }
+  dialog.menu nav { display:flex; flex-direction:column; padding:8px; gap:4px; }
+  dialog.menu nav a { display:flex; align-items:center; min-height:48px; padding:0 14px; border-radius:6px; color:var(--texto); text-decoration:none; font-weight:bold; }
+  dialog.menu nav a:hover { background:var(--acento-fondo); }
+  dialog.menu nav a[aria-current="page"] { background:var(--acento-fondo); color:var(--acento-texto); box-shadow:inset 4px 0 0 var(--acento); }
+  .menu-btn:focus-visible, .menu-x:focus-visible, dialog.menu nav a:focus-visible { outline:3px solid var(--acento-texto); outline-offset:2px; }
+</style>
+</head>
+<body data-pagina="ej1">
+<header>
+  <div class="titulo"><button class="menu-btn" type="button" id="abrirMenu" aria-label="Abrir menú"><!-- ícono de Lucide (lucide.dev, ISC) --><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button><h1>Ejercicio 1: la tabla</h1></div>
+</header>
+<main>
+  <h2>Qué pidió cada examen</h2>
+  <div class="tarjeta">
+    <table class="consignas">
+      <thead><tr><th>Examen</th><th>Punto 1</th><th>Cómo se hace</th></tr></thead>
+      <tbody>
+        <tr><td>Parcial agosto 2026</td><td>Nombre de la tabla (1 punto)</td><td><a href="#nombre">Nombre</a></td></tr>
+        <tr><td>Recuperatorio</td><td>Tabla real y su diseño (0,5 punto)</td><td><a href="#tabla">Tabla real</a> · <a href="#diseno">Diseño</a></td></tr>
+        <tr><td>Final octubre 2026</td><td class="cita">«Crea una lista desplegable en cada una de las filas de la columna Servicios Reservados (en la tabla naranja). Los servicios deben ser los mismos que los que se encuentran en la columna Servicios de la tabla verde. Deja seleccionado un servicio al azar.»</td><td><a href="#lista">Lista desplegable</a></td></tr>
+        <tr><td>Final octubre, hoja 2024</td><td class="cita">«Trae desde la tabla verde, el código del servicio reservado, usando la función que corresponda (no usar copiar y pegar)»</td><td><a href="#buscarv">BUSCARV</a></td></tr>
+        <tr><td>Agosto 2024</td><td class="cita">«Modifica el diseño de la tabla para mejorar su presentación, usando los recursos de Excel. (personaliza los colores, fuentes y tamaños). (1 punto).»</td><td><a href="#diseno">Diseño</a></td></tr>
+        <tr><td>Final 2025</td><td class="cita">«Crea una tabla verdadera o estructurada (también llamada real). (0,5 puntos).»</td><td><a href="#tabla">Tabla real</a></td></tr>
+        <tr><td>Final 2024</td><td class="cita">«Crea una tabla verdadera o estructurada, insertando una. (0,5 ptos).»</td><td><a href="#tabla">Tabla real</a></td></tr>
+        <tr><td>Final 2023</td><td class="cita">«Crea una tabla. Presta atención al diseño. (0,5 ptos).»</td><td><a href="#tabla">Tabla real</a> · <a href="#diseno">Diseño</a></td></tr>
+      </tbody>
+    </table>
+    <p class="nota">Entre comillas, el texto del examen. Agosto 2026 y el recuperatorio están resumidos desde la corrección.</p>
+  </div>
+
+  <h2>Cómo se hace</h2>
+
+  <section class="tarjeta" id="tabla">
+    <h3>Tabla real (estructurada o verdadera)</h3>
+    <p class="puntos">0,5 a 1 punto</p>
+    <ol class="pasos">
+      <li>Hacé clic en cualquier celda de los datos.</li>
+      <li><span class="ruta">Insertar &gt; Tabla</span> (o <span class="ruta">Ctrl + T</span>).</li>
+      <li>Dejá tildado <span class="ruta">La tabla tiene encabezados</span> y aceptá.</li>
+      <li>Elegí un estilo en <span class="ruta">Diseño de tabla</span>: la fila de cuadritos de colores (∨ para ver más).</li>
+    </ol>
+    <div class="resta"><b>Resta puntos</b>
+      <ul><li>Dejarla sin estilo cuando la consigna dice que no descuides el diseño.</li>
+      <li>Agregar una columna y dejar el título «Columna1»: escribí el título pegado a la tabla y se agranda sola.</li></ul>
+    </div>
+  </section>
+
+  <section class="tarjeta" id="nombre">
+    <h3>Nombre de la tabla</h3>
+    <p class="puntos">1 punto en el parcial de agosto 2026</p>
+    <ol class="pasos">
+      <li>Hacé clic dentro de la tabla.</li>
+      <li><span class="ruta">Diseño de tabla &gt; Nombre de la tabla</span> (a la izquierda).</li>
+      <li>Borrá «Tabla1» y escribí un nombre del contenido, sin espacios (por ejemplo, <code>Ventas</code>).</li>
+      <li>Apretá <span class="ruta">Enter</span>: si no, no se guarda.</li>
+    </ol>
+    <div class="resta"><b>Resta puntos</b>
+      <ul><li>Si sigue diciendo «Tabla1», vale 0.</li></ul>
+    </div>
+  </section>
+
+  <section class="tarjeta" id="diseno">
+    <h3>Diseño: colores, fuentes y tamaños</h3>
+    <p class="puntos">0,5 a 1 punto</p>
+    <ol class="pasos">
+      <li>Colores: <span class="ruta">Diseño de tabla</span> &gt; la fila de cuadritos de colores (∨ para ver más).</li>
+      <li>Seleccioná toda la tabla.</li>
+      <li>En <span class="ruta">Inicio</span>, cambiá el tipo de letra <b>y</b> el tamaño.</li>
+    </ol>
+    <div class="resta"><b>Resta puntos</b>
+      <ul><li>Cambiar sólo el color o sólo el tamaño: la consigna pide las tres cosas.</li></ul>
+    </div>
+  </section>
+
+  <section class="tarjeta" id="lista">
+    <h3>Lista desplegable</h3>
+    <p class="puntos">1 punto en el final de octubre 2026</p>
+    <ol class="pasos">
+      <li>Seleccioná las celdas de la columna donde va la lista (en el final: <code>E7:E11</code>).</li>
+      <li><span class="ruta">Datos &gt; Validación de datos</span> &gt; Permitir: <span class="ruta">Lista</span>.</li>
+      <li>Origen: los <b>nombres</b> de la otra tabla, con <code>$</code> (en el final: <code>=$B$17:$B$21</code>).</li>
+      <li>Después elegí un servicio en cada fila.</li>
+    </ol>
+    <div class="resta"><b>Resta puntos</b>
+      <ul><li>Poner de origen los códigos (<code>$C$17:$C$21</code>): la lista muestra AAA, BBB… y el BUSCARV no encuentra nada.</li>
+      <li>Usar un filtro: un filtro no es una lista desplegable.</li></ul>
+    </div>
+  </section>
+
+  <section class="tarjeta" id="buscarv">
+    <h3>Traer el código con BUSCARV</h3>
+    <p class="puntos">3 puntos en el final de octubre 2026</p>
+    <ol class="pasos">
+      <li>El servicio está en la primera columna de la tabla verde, así que sirve BUSCARV.</li>
+      <li>En <code>G7</code>: <code>=BUSCARV(E7;$B$17:$D$21;2;0)</code>. El 2 es la columna Código, contando desde Servicios.</li>
+      <li>Al dar <span class="ruta">Enter</span>, la tabla copia la fórmula a toda la columna.</li>
+    </ol>
+    <div class="resta"><b>Resta puntos</b>
+      <ul><li>Rangos sin <code>$</code>: se corren al copiar.</li>
+      <li>Copiar y pegar los códigos: la consigna lo prohíbe.</li>
+      <li>#N/D: el servicio está escrito distinto en las dos tablas (un punto o un espacio de más).</li></ul>
+    </div>
+  </section>
+</main>
+<dialog class="menu" id="menu" aria-label="Menú">
+  <div class="menu-cabecera">
+    <button class="menu-x" type="button" id="cerrarMenu" aria-label="Cerrar menú">&times;</button>
+  </div>
+  <nav>
+    <a href="./" data-pagina="si">¿Qué SI usarías?</a>
+    <a href="ejercicio-1.html" data-pagina="ej1">Ejercicio 1: la tabla</a>
+  </nav>
+</dialog>
+<script>
+(() => {
+  const menu = document.getElementById('menu');
+  const actual = document.body.dataset.pagina;
+  menu.querySelectorAll('a').forEach(a => { if (a.dataset.pagina === actual) a.setAttribute('aria-current', 'page'); });
+  document.getElementById('abrirMenu').onclick = () => menu.showModal();
+  document.getElementById('cerrarMenu').onclick = () => menu.close();
+  menu.addEventListener('click', e => {
+    if (e.target !== menu) return;
+    const r = menu.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) menu.close();
+  });
+})();
+</script>
+</body>
+</html>
