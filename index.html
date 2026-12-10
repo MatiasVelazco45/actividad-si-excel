@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Qué SI usarías?</title>
+<style>
+  :root {
+    --fondo:#141d18; --tarjeta:#1d2a23; --borde:#2c3f34; --cabecera:#173527;
+    --texto:#e4ece3; --suave:#a8bba9; --acento:#4fb37a; --acento-texto:#8fd9ad;
+    --acento-fondo:rgba(79,179,122,.14); --rojo:#d96b6b; --rojo-fondo:rgba(217,107,107,.14);
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Arial, Helvetica, sans-serif; color:var(--texto); background:var(--fondo); }
+  header { position:sticky; top:0; z-index:5; background:var(--cabecera); color:var(--texto); padding:14px 20px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; border-bottom:1px solid var(--borde); }
+  header h1 { margin:0; font-size:22px; }
+  .marcador { display:flex; gap:14px; align-items:center; font-size:16px; color:var(--suave); }
+  .marcador b { font-size:20px; color:var(--texto); font-variant-numeric:tabular-nums; }
+  button.reiniciar { background:transparent; color:var(--acento-texto); border:2px solid var(--acento); border-radius:6px; padding:8px 14px; min-height:44px; font-weight:bold; cursor:pointer; font-size:14px; }
+  button.reiniciar:hover { background:var(--acento-fondo); }
+  main { max-width:860px; margin:0 auto; padding:20px 16px 60px; }
+  .consigna { background:var(--tarjeta); border:1px solid var(--borde); border-radius:8px; padding:14px 18px; margin-bottom:18px; line-height:1.5; }
+  .consigna b { color:var(--acento-texto); }
+  .barra { height:8px; background:var(--borde); border-radius:4px; overflow:hidden; margin-top:10px; }
+  .barra div { height:100%; width:0; background:var(--acento); transition:width .3s; }
+  #lista { display:flex; flex-direction:column; gap:12px; }
+  .tarjeta { background:var(--tarjeta); border:1px solid var(--borde); border-left:6px solid var(--borde); border-radius:8px; padding:14px 18px; }
+  .tarjeta.bien { border-left-color:var(--acento); }
+  .tarjeta.mal { border-left-color:var(--rojo); }
+  .enunciado { display:flex; gap:12px; line-height:1.5; font-size:16px; }
+  .num { flex:none; width:30px; height:30px; border-radius:50%; background:var(--acento-fondo); color:var(--acento-texto); font-weight:bold; display:grid; place-items:center; font-size:14px; font-variant-numeric:tabular-nums; }
+  .opciones { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 0 42px; }
+  .opciones button { font:inherit; font-size:15px; min-height:44px; padding:8px 16px; border-radius:6px; border:2px solid var(--borde); background:transparent; color:var(--texto); cursor:pointer; font-weight:bold; transition:background .15s, border-color .15s; }
+  .opciones button:hover:not(:disabled) { border-color:var(--acento); background:var(--acento-fondo); }
+  .opciones button:disabled { cursor:default; opacity:.35; }
+  .opciones button.correcta { background:var(--acento); border-color:var(--acento); color:#10201a; opacity:1; }
+  .opciones button.elegida-mal { background:var(--rojo); border-color:var(--rojo); color:#241212; opacity:1; }
+  button:focus-visible { outline:3px solid var(--acento-texto); outline-offset:2px; }
+  .devolucion { margin:10px 0 0 42px; padding:8px 12px; border-radius:6px; font-size:15px; line-height:1.45; min-height:64px; visibility:hidden; display:flex; align-items:center; }
+  .bien .devolucion { visibility:visible; background:var(--acento-fondo); }
+  .mal .devolucion { visibility:visible; background:var(--rojo-fondo); }
+  .final { display:none; text-align:center; background:var(--tarjeta); border:2px solid var(--acento); border-radius:8px; padding:20px; font-size:20px; margin-top:20px; }
+  .ejemplo { margin:12px 0 0 42px; }
+  .ejemplo table { border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums; background:#fff; color:#000; border:2px solid #5f6368; }
+  .ejemplo th, .ejemplo td { border:1px solid #9e9e9e; padding:5px 10px; text-align:center; line-height:18px; }
+  .ejemplo thead th { background:#e7e7e7; color:#444; font-weight:normal; font-size:12px; border-bottom:2px solid #5f6368; }
+  .ejemplo th.fila { background:#e7e7e7; color:#444; font-weight:normal; font-size:12px; width:28px; border-right:2px solid #5f6368; }
+  .ejemplo td { background:#fff; color:#000; }
+  .ejemplo tbody tr:first-child td { font-weight:bold; color:#fff; background:#217346; }
+  .ejemplo td.res { color:#000; font-weight:bold; background:#e2efda; }
+  .ejemplo td.vacia { background:#fff; }
+  .formula { margin-top:8px; display:flex; align-items:center; gap:8px; height:50px; padding:4px 4px 4px 10px; font-size:14px; background:#fff; color:#000; border:2px solid #5f6368; border-radius:4px; }
+  .formula:focus-within { border-color:#217346; box-shadow:0 0 0 2px var(--acento-texto); }
+  .formula > span { flex:none; color:#555; font-family:Arial, Helvetica, sans-serif; }
+  .formula input { flex:1; min-width:0; height:100%; border:0; outline:none; background:transparent; color:#000; font-family:Consolas, "DejaVu Sans Mono", monospace; font-size:14px; }
+  .formula input::placeholder { color:#8a8a8a; font-family:Arial, Helvetica, sans-serif; }
+  .formula input[readonly] { cursor:default; }
+  .formula button { flex:none; min-height:40px; padding:0 14px; border:0; border-radius:4px; background:#217346; color:#fff; font:inherit; font-weight:bold; cursor:pointer; }
+  .formula button:hover { background:#1a5c38; }
+  .ejemplo td.intento { background:#fff3cd; color:#000; font-weight:bold; }
+  .ejemplo td.editable { position:relative; padding:0; }
+  .ejemplo input.celda { display:block; width:100%; min-width:0; height:28px; border:0; margin:0; padding:0 10px; background:transparent; color:#000; font:inherit; font-weight:bold; text-align:center; outline:none; cursor:cell; }
+  .ejemplo input.celda:focus { position:absolute; left:0; top:0; z-index:3; min-width:100%; max-width:min(640px, 80vw); text-align:left; font-weight:normal; font-family:Consolas, "DejaVu Sans Mono", monospace; background:#fff; outline:2px solid #217346; outline-offset:-2px; box-shadow:0 2px 8px rgba(0,0,0,.3); cursor:text; }  .intento .devolucion { visibility:visible; background:var(--rojo-fondo); }  @media (max-width:560px){ .ejemplo { margin-left:0; overflow-x:auto; } }
+  @media (max-width:560px){ .opciones, .devolucion { margin-left:0; } .devolucion { min-height:108px; } }
+  @media (prefers-reduced-motion: reduce){ * { transition:none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>¿Qué SI usarías?</h1>
+  <div class="marcador">
+    <span>Correctas: <b id="ok">0</b> de 50</span>
+    <span>Respondidas: <b id="hechas">0</b></span>
+    <button class="reiniciar" id="reiniciar">Volver a empezar</button>
+  </div>
+</header>
+<main>
+  <div class="consigna">
+    Leé cada enunciado y elegí qué función usarías: <b>SI solo</b>, <b>SI con Y</b> o <b>SI con O</b>. También podés escribir la fórmula en la celda del resultado o en la barra de abajo de cada planilla: si da el resultado correcto, cuenta como respuesta correcta.
+    <div class="barra"><div id="barra"></div></div>
+  </div>
+  <div id="lista"></div>
+  <div class="final" id="final"></div>
+</main>
+<script>
+const DATOS = [{"t": "Si la estadía es de 7 noches o más y la habitación es «Doble», aplicá un 20 % de descuento; si no, el precio total.", "a": "SI con Y", "w": "Tienen que cumplirse todas las condiciones a la vez.", "x": {"h": ["Noches", "Habitación", "Precio total", "Precio final"], "f": "=SI(Y(A2>=7;B2=\"Doble\");C2*0,8;C2)", "c": "D", "rows": [["8", "Doble", "4.000", "3.200"], ["8", "Simple", "4.000", "4.000"]], "raw": [[8, "Doble", 4000, 3200.0], [8, "Simple", 4000, 4000]]}, "ind": "¿Corresponde descuento?"}, {"t": "Aplicale un 10 % off a las reservas contratadas en Enero o en Febrero; al resto, el precio total.", "a": "SI con O", "w": "Alcanza con que se cumpla una de las condiciones.", "x": {"h": ["Mes", "Precio total", "Precio final"], "f": "=SI(O(A2=\"Enero\";A2=\"Febrero\");B2*0,9;B2)", "c": "C", "rows": [["Febrero", "2.000", "1.800"], ["Marzo", "2.000", "2.000"]], "raw": [["Febrero", 2000, 1800.0], ["Marzo", 2000, 2000]]}, "ind": "¿Corresponde descuento?"}, {"t": "Si el hotel es de 5 estrellas, mostrá «Lujo»; si no, «Estándar».", "a": "SI solo", "w": "Hay una sola condición.", "x": {"h": ["Estrellas", "Categoría"], "f": "=SI(A2=5;\"Lujo\";\"Estándar\")", "c": "B", "rows": [["5", "Lujo"], ["3", "Estándar"]], "raw": [[5, "Lujo"], [3, "Estándar"]]}, "ind": null}, {"t": "Para cobrar el 20 % de comisión, el vendedor tiene que superar las 50 reservas y tener una calificación de 9 o más; si no cumple, cobra el 10 %.", "a": "SI con Y", "w": "Tienen que cumplirse todas las condiciones a la vez.", "x": {"h": ["Reservas", "Calificación", "Total vendido", "Comisión"], "f": "=SI(Y(A2>50;B2>=9);C2*0,2;C2*0,1)", "c": "D", "rows": [["60", "9", "2.000", "400"], ["60", "7", "2.000", "200"]], "raw": [[60, 9, 2000, 400.0], [60, 7, 2000, 200.0]]}, "ind": "% de comisión"}, {"t": "Los vendedores con más de 50 reservas en el año reciben un premio de $50.000; el resto, $0.", "a": "SI solo", "w": "Hay una sola condición.", "x": {"h": ["Vendedor", "Reservas", "Premio"], "f": "=SI(B2>50;50000;0)", "c": "C", "rows": [["Ana", "62", "50.000"], ["Luis", "40", "0"]], "raw": [["Ana", 62, 50000], ["Luis", 40, 0]]}, "ind": "¿Corresponde premio?"}, {"t": "Mostrá «Bonifica» si la reserva es de Abril o el destino es «Termas»; si no, «No bonifica».", "a": "SI con O", "w": "Alcanza con que se cumpla una de las condiciones.", "x": {"h": ["Mes", "Destino", "¿Bonifica?"], "f": "=SI(O(A2=\"Abril\";B2=\"Termas\");\"Bonifica\";\"No bonifica\")", "c": "C", "rows": [["Mayo", "Termas", "Bonifica"], ["Mayo", "Costa", "No bonifica"]], "raw": [["Mayo", "Termas", "Bonifica"], ["Mayo", "Costa", "No bonifica"]]}, "ind": null}, {"t": "Si la forma de pago es «Efectivo», descontá el 10 % del total; si no, cobrá el total.", "a": "SI solo", "w": "Hay una sola condición.", "x": {"h": ["Forma de pago", "Total", "A cobrar"], "f": "=SI(A2=\"Efectivo\";B2*0,9;B2)", "c": "C", "rows": [["Efectivo", "2.000", "1.800"], ["Tarjeta", "2.000", "2.000"]], "raw": [["Efectivo", 2000, 1800.0], ["Tarjeta", 2000, 2000]]}, "ind": "¿Corresponde descuento?"}, {"t": "En «¿Corresponde adicional?», mostrá «Sí» si el PVP supera 1000; si no, «No».", "a": "SI solo", "w": "Hay una sola condición.", "x": {"h": ["PVP", "¿Corresponde adicional?"], "f": "=SI(A2>1000;\"Sí\";\"No\")", "c": "B", "rows": [["1.200", "Sí"], ["900", "No"]], "raw": [[1200, "Sí"], [900, "No"]]}, "ind": null}, {"t": "Mostrá «Promoción» para las excursiones de categoría «Premium» contratadas en Octubre; si no, «Sin promoción».", "a": "SI con Y", "w": "Tiene que ser Premium y además de Octubre: se cumplen las dos a la vez.", "x": {"h": ["Categoría", "Mes", "Promoción"], "f": "=SI(Y(A2=\"Premium\";B2=\"Octubre\");\"Promoción\";\"Sin promoción\")", "c": "C", "rows": [["Premium", "Octubre", "Promoción"], ["Premium", "Mayo", "Sin promoción"]], "raw": [["Premium", "Octubre", "Promoción"], ["Premium", "Mayo", "Sin promoción"]]}, "ind": null}, {"t": "Si el vendedor es de la sucursal «Centro» y vendió más de 3000, mostrá «Premio»; si no, «Sin premio».", "a": "SI con Y", "w": "Tienen que cumplirse todas las condiciones a la vez.", "x": {"h": ["Sucursal", "Ventas", "Premio"], "f": "=SI(Y(A2=\"Centro\";B2>3000);\"Premio\";\"Sin premio\")", "c": "C", "rows": [["Centro", "3.500", "Premio"], ["Norte", "3.500", "Sin premio"]], "raw": [["Centro", 3500, "Premio"], ["Norte", 3500, "Sin premio"]]}, "ind": null}, {"t": "Si el pasajero es menor de 12 años o mayor de 65, aplicale un 25 % off; si no, paga la tarifa completa.", "a": "SI con O", "w": "Alcanza con que se cumpla una de las condiciones.", "x": {"h": ["Edad", "Tarifa", "Tarifa final"], "f": "=SI(O(A2<12;A2>65);B2*0,75;B2)", "c": "C", "rows": [["70", "1.000", "750"], ["30", "1.000", "1.000"]], "raw": [[70, 1000, 750.0], [30, 1000, 1000]]}, "ind": "¿Corresponde descuento?"}, {"t": "Sumá un adicional del 10 % al PVP si el servicio es «Internacional» o si el PVP supera 1000; si no, el PVP sin cambios.", "a": "SI con O", "w": "Alcanza con que se cumpla una de las condiciones.", "x": {"h": ["Tipo", "PVP", "PVP ajustado"], "f": "=SI(O(A2=\"Internacional\";B2>1000);B2*1,1;B2)", "c": "C", "rows": [["Nacional", "1.500", "1.650"], ["Nacional", "800", "800"]], "raw": [["Nacional", 1500, 1650.0], ["Nacional", 800, 800]]}, "ind": "¿Corresponde adicional?"}, {"t": "Los pasajeros mayores de 65 años que viajan en «Temporada baja» tienen un 25 % off; el resto paga la tarifa completa.", "a": "SI con Y", "w": "Tiene que ser mayor de 65 y además viajar en temporada baja: se cumplen las dos a la vez.", "x": {"h": ["Edad", "Temporada", "Tarifa", "Tarifa final"], "f": "=SI(Y(A2>65;B2=\"Temporada baja\");C2*0,75;C2)", "c": "D", "rows": [["70", "Temporada baja", "1.000", "750"], ["70", "Temporada alta", "1.000", "1.000"]], "raw": [[70, "Temporada baja", 1000, 750.0], [70, "Temporada alta", 1000, 1000]]}, "ind": "¿Corresponde descuento?"}, {"t": "Los servicios de tipo «Internacional» suman un 10 % de seguro de viaje; los demás mantienen el precio.", "a": "SI solo", "w": "Hay una sola condición.", "x": {"h": ["Tipo", "Precio", "Precio final"], "f": "=SI(A2=\"Internacional\";B2*1,1;B2)", "c": "C", "rows": [["Internacional", "3.000", "3.300"], ["Nacional", "1.500", "1.500"]], "raw": [["Internacional", 3000, 3300.0], ["Nacional", 1500, 1500]]}, "ind": "¿Corresponde seguro?"}, {"t": "Aplicale una bonificación del 10 % off a las reservas contratadas en el mes de Enero; al resto, dejales el precio total.", "a": "SI solo", "w": "Hay una sola condición.", "x": {"h": ["Mes", "Precio total", "Con bonificación"], "f": "=SI(A2=\"Enero\";B2*0,9;B2)", "c": "C", "rows": [["Enero", "2.000", "1.800"], ["Marzo", "1.500", "1.500"]], "raw": [["Enero", 2000, 1800.0], ["Marzo", 1500, 1500]]}, "ind": "¿Corresponde bonificación?"}, {"t": "Si la habitación es «Suite» o «Doble superior», mostrá «Con desayuno»; si no, «Sin desayuno».", "a": "SI con O", "w": "Alcanza con que se cumpla una de las condiciones.", "x": {"h": ["Habitación", "Desayuno"], "f": "=SI(O(A2=\"Suite\";A2=\"Doble superior\");\"Con desayuno\";\"Sin desayuno\")", "c": "B", "rows": [["Suite", "Con desayuno"], ["Simple", "Sin desayuno"]], "raw": [["Suite", "Con desayuno"], ["Simple", "Sin desayuno"]]}, "ind": null}, {"t": "Mostrá «PREMIAR» si los ingresos nacionales son 300 o más y los internacionales también son 300 o más; si no, «CAPACITAR».", "a": "SI con Y", "w": "Tienen que cumplirse todas las condiciones a la vez.", "x": {"h": ["Ingresos nacionales", "Ingresos internacionales", "Acción"], "f": "=SI(Y(A2>=300;B2>=300);\"PREMIAR\";\"CAPACITAR\")", "c": "C", "rows": [["350", "320", "PREMIAR"], ["350", "250", "CAPACITAR"]], "raw": [[350, 320, "PREMIAR"], [350, 250, "CAPACITAR"]]}, "ind": null}, {"t": "Mostrá «Superó el objetivo» cuando las ventas del mes superen 3000; si no, «No llegó».", "a": "SI solo", "w": "Hay una sola condición.", "x": {"h": ["Vendedor", "Ventas del mes", "Objetivo"], "f": "=SI(B2>3000;\"Superó el objetivo\";\"No llegó\")", "c": "C", "rows": [["Ana", "3.500", "Superó el objetivo"], ["Luis", "2.800", "No llegó"]], "raw": [["Ana", 3500, "Superó el objetivo"], ["Luis", 2800, "No llegó"]]}, "ind": null}, {"t": "Pagá una comisión del 20 % a quienes vendieron 1900 o más y tienen más de 2 años de antigüedad; al resto, el 10 %.", "a": "SI con Y", "w": "Tienen que cumplirse todas las condiciones a la vez.", "x": {"h": ["Total vendido", "Antigüedad (años)", "Comisión"], "f": "=SI(Y(A2>=1900;B2>2);A2*0,2;A2*0,1)", "c": "C", "rows": [["2.000", "3", "400"], ["2.000", "1", "200"]], "raw": [[2000, 3, 400.0], [2000, 1, 200.0]]}, "ind": "% de comisión"}, {"t": "Mostrá «Fin de semana» si la salida es un «Sábado» o un «Domingo»; si no, «Día hábil».", "a": "SI con O", "w": "Alcanza con que se cumpla una de las condiciones.", "x": {"h": ["Día de salida", "Tipo de día"], "f": "=SI(O(A2=\"Sábado\";A2=\"Domingo\");\"Fin de semana\";\"Día hábil\")", "c": "B", "rows": [["Domingo", "Fin de semana"], ["Martes", "Día hábil"]], "raw": [["Domingo", "Fin de semana"], ["Martes", "Día hábil"]]}, "ind": null}, {"t": "Si el pasajero es socio del club o viaja en un grupo de 4 personas o más, aplicale un 10 % off; si no, el precio total.", "a": "SI con O", "w": "Alcanza con que se cumpla una de las condiciones.", "x": {"h": ["¿Socio?", "Personas", "Precio total", "Precio final"], "f": "=SI(O(A2=\"Sí\";B2>=4);C2*0,9;C2)", "c": "D", "rows": [["No", "5", "2.000", "1.800"], ["No", "2", "2.000", "2.000"]], "raw": [["No", 5, 2000, 1800.0], ["No", 2, 2000, 2000]]}, "ind": "¿Corresponde descuento?"}, {"t": "El descuento del 15 % es para los grupos de 5 personas o más que paguen en «Efectivo»; los demás pagan el total.", "a": "SI con Y", "w": "Tienen que cumplirse todas las condiciones a la vez.", "x": {"h": ["Personas", "Forma de pago", "Total", "A cobrar"], "f": "=SI(Y(A2>=5;B2=\"Efectivo\");C2*0,85;C2)", "c": "D", "rows": [["6", "Efectivo", "3.000", "2.550"], ["6", "Tarjeta", "3.000", "3.000"]], "raw": [[6, "Efectivo", 3000, 2550.0], [6, "Tarjeta", 3000, 3000]]}, "ind": "¿Corresponde descuento?"}, {"t": "Los empleados con más de 5 años de antigüedad o con categoría «Supervisor» cobran un plus de $30.000; el resto, $0.", "a": "SI con O", "w": "Alcanza con que se cumpla una de las condiciones.", "x": {"h": ["Antigüedad (años)", "Categoría", "Plus"], "f": "=SI(O(A2>5;B2=\"Supervisor\");30000;0)", "c": "C", "rows": [["2", "Supervisor", "30.000"], ["2", "Vendedor", "0"]], "raw": [[2, "Supervisor", 30000], [2, "Vendedor", 0]]}, "ind": "¿Corresponde plus?"}, {"t": "Si el sueldo es menor que 800.000, aplicá un aumento del 5 %; si no, el sueldo queda igual.", "a": "SI solo", "w": "Hay una sola condición.", "x": {"h": ["Empleado", "Sueldo", "Sueldo final"], "f": "=SI(B2<800000;B2*1,05;B2)", "c": "C", "rows": [["Ana", "700.000", "735.000"], ["Luis", "950.000", "950.000"]], "raw": [["Ana", 700000, 735000.0], ["Luis", 950000, 950000]]}, "ind": "¿Corresponde aumento?"}, {"t": "Si el destino es «Bariloche» o «Ushuaia», aplicá un recargo del 20 % por temporada de nieve; si no, el precio sin cambios.", "a": "SI con O", "w": "Alcanza con que se cumpla una de las condiciones.", "x": {"h": ["Destino", "Precio", "Precio final"], "f": "=SI(O(A2=\"Bariloche\";A2=\"Ushuaia\");B2*1,2;B2)", "c": "C", "rows": [["Ushuaia", "3.000", "3.600"], ["Salta", "3.000", "3.000"]], "raw": [["Ushuaia", 3000, 3600.0], ["Salta", 3000, 3000]]}, "ind": "¿Corresponde recargo?"}, {"t": "Los vendedores que llegan a 700 o más en comisiones nacionales y a 400 o más en internacionales reciben un aumento del 10 %; el resto mantiene su sueldo.", "a": "SI con Y", "w": "Tienen que cumplirse todas las condiciones a la vez.", "x": {"h": ["Com. nacional", "Com. internacional", "Sueldo", "Sueldo final"], "f": "=SI(Y(A2>=700;B2>=400);C2*1,1;C2)", "c": "D", "rows": [["750", "450", "500.000", "550.000"], ["750", "300", "500.000", "500.000"]], "raw": [[750, 450, 500000, 550000.0], [750, 300, 500000, 500000]]}, "ind": "¿Corresponde aumento?"}, {"t": "Los vendedores reciben un aumento del 10 % si su comisión nacional es 700 o más, o si su comisión internacional es 400 o más; si no, el sueldo queda igual.", "a": "SI con O", "w": "Alcanza con que se cumpla una de las condiciones.", "x": {"h": ["Com. nacional", "Com. internacional", "Sueldo", "Sueldo final"], "f": "=SI(O(A2>=700;B2>=400);C2*1,1;C2)", "c": "D", "rows": [["600", "450", "500.000", "550.000"], ["600", "300", "500.000", "500.000"]], "raw": [[600, 450, 500000, 550000.0], [600, 300, 500000, 500000]]}, "ind": "¿Corresponde aumento?"}, {"t": "Los vendedores cobran una comisión del 20 % si el total vendido es 1900 o más; si no, del 10 %.", "a": "SI solo", "w": "Hay una sola condición.", "x": {"h": ["Vendedor", "Total vendido", "Comisión"], "f": "=SI(B2>=1900;B2*0,2;B2*0,1)", "c": "C", "rows": [["Ana", "2.500", "500"], ["Luis", "1.200", "120"]], "raw": [["Ana", 2500, 500.0], ["Luis", 1200, 120.0]]}, "ind": "% de comisión"}, {"t": "Si el estado del vuelo es «Cancelado» o «Demorado», mostrá «Avisar al cliente»; si no, «Sin aviso».", "a": "SI con O", "w": "Alcanza con que se cumpla una de las condiciones.", "x": {"h": ["Estado del vuelo", "Aviso"], "f": "=SI(O(A2=\"Cancelado\";A2=\"Demorado\");\"Avisar al cliente\";\"Sin aviso\")", "c": "B", "rows": [["Demorado", "Avisar al cliente"], ["A horario", "Sin aviso"]], "raw": [["Demorado", "Avisar al cliente"], ["A horario", "Sin aviso"]]}, "ind": null}, {"t": "Aplicale un 10 % off a las reservas de Enero que sean de 4 personas o más; al resto, el precio total.", "a": "SI con Y", "w": "Tienen que cumplirse todas las condiciones a la vez.", "x": {"h": ["Mes", "Personas", "Precio total", "Precio final"], "f": "=SI(Y(A2=\"Enero\";B2>=4);C2*0,9;C2)", "c": "D", "rows": [["Enero", "5", "2.000", "1.800"], ["Enero", "2", "2.000", "2.000"]], "raw": [["Enero", 5, 2000, 1800.0], ["Enero", 2, 2000, 2000]]}, "ind": "¿Corresponde bonificación?"}, {"t": "Si el grupo es de 5 personas o más, o la estadía es de 7 noches o más, aplicá un 15 % de descuento; si no, el precio total.", "a": "SI con O", "w": "Alcanza con que se cumpla una de las condiciones.", "x": {"h": ["Personas", "Noches", "Precio total", "Precio final"], "f": "=SI(O(A2>=5;B2>=7);C2*0,85;C2)", "c": "D", "rows": [["2", "8", "4.000", "3.400"], ["2", "3", "4.000", "4.000"]], "raw": [[2, 8, 4000, 3400.0], [2, 3, 4000, 4000]]}, "ind": "¿Corresponde descuento?"}, {"t": "Si la comisión del vendedor es 700 o más, el sueldo aumenta un 10 %; si no, queda igual.", "a": "SI solo", "w": "Hay una sola condición.", "x": {"h": ["Comisión", "Sueldo", "Sueldo final"], "f": "=SI(A2>=700;B2*1,1;B2)", "c": "C", "rows": [["750", "500.000", "550.000"], ["600", "500.000", "500.000"]], "raw": [[750, 500000, 550000.0], [600, 500000, 500000]]}, "ind": "¿Corresponde aumento?"}, {"t": "Si la reserva es de Diciembre o de Julio, mostrá «Vacaciones»; si no, «Temporada normal».", "a": "SI con O", "w": "Alcanza con que se cumpla una de las condiciones.", "x": {"h": ["Mes", "Temporada"], "f": "=SI(O(A2=\"Diciembre\";A2=\"Julio\");\"Vacaciones\";\"Temporada normal\")", "c": "B", "rows": [["Julio", "Vacaciones"], ["Abril", "Temporada normal"]], "raw": [["Julio", "Vacaciones"], ["Abril", "Temporada normal"]]}, "ind": null}, {"t": "El aumento del 5 % corresponde a los empleados con más de 5 años de antigüedad que no tuvieron faltas en el mes; los demás cobran lo mismo.", "a": "SI con Y", "w": "Tienen que cumplirse todas las condiciones a la vez.", "x": {"h": ["Antigüedad (años)", "Faltas", "Sueldo", "Sueldo final"], "f": "=SI(Y(A2>5;B2=0);C2*1,05;C2)", "c": "D", "rows": [["6", "0", "600.000", "630.000"], ["6", "2", "600.000", "600.000"]], "raw": [[6, 0, 600000, 630000.0], [6, 2, 600000, 600000]]}, "ind": "¿Corresponde aumento?"}, {"t": "Si el precio total está entre 1000 y 2000, mostrá «Precio medio»; si no, «Otro rango».", "a": "SI con Y", "w": "Un rango (entre 1000 y 2000) son dos condiciones que se cumplen a la vez: >=1000 y <=2000.", "x": {"h": ["Precio total", "Rango"], "f": "=SI(Y(A2>=1000;A2<=2000);\"Precio medio\";\"Otro rango\")", "c": "B", "rows": [["1.500", "Precio medio"], ["2.500", "Otro rango"]], "raw": [[1500, "Precio medio"], [2500, "Otro rango"]]}, "ind": null}, {"t": "Si el total de ingresos es menor que 500, mostrá «CAPACITAR»; si no, «PREMIAR».", "a": "SI solo", "w": "Hay una sola condición.", "x": {"h": ["Vendedor", "Total ingresos", "Acción"], "f": "=SI(B2<500;\"CAPACITAR\";\"PREMIAR\")", "c": "C", "rows": [["Ana", "450", "CAPACITAR"], ["Luis", "800", "PREMIAR"]], "raw": [["Ana", 450, "CAPACITAR"], ["Luis", 800, "PREMIAR"]]}, "ind": null}, {"t": "Si el PVP supera 1000, sumale un adicional del 10 %; si no, dejá el PVP sin cambios.", "a": "SI solo", "w": "Hay una sola condición.", "x": {"h": ["Servicio", "PVP", "PVP ajustado"], "f": "=SI(B2>1000;B2*1,1;B2)", "c": "C", "rows": [["Excursión", "1.500", "1.650"], ["Traslado", "800", "800"]], "raw": [["Excursión", 1500, 1650.0], ["Traslado", 800, 800]]}, "ind": "¿Corresponde adicional?"}, {"t": "Aplicale un 25 % off a los pasajeros menores de 12 años; el resto paga la tarifa completa.", "a": "SI solo", "w": "Hay una sola condición.", "x": {"h": ["Edad", "Tarifa", "Tarifa final"], "f": "=SI(A2<12;B2*0,75;B2)", "c": "C", "rows": [["8", "1.000", "750"], ["30", "1.000", "1.000"]], "raw": [[8, 1000, 750.0], [30, 1000, 1000]]}, "ind": "¿Corresponde descuento?"}, {"t": "Si la cantidad de personas está entre 2 y 4, mostrá «Grupo chico»; si no, «Otro grupo».", "a": "SI con Y", "w": "Un rango (entre 2 y 4) son dos condiciones que se cumplen a la vez: >=2 y <=4.", "x": {"h": ["Personas", "Grupo"], "f": "=SI(Y(A2>=2;A2<=4);\"Grupo chico\";\"Otro grupo\")", "c": "B", "rows": [["3", "Grupo chico"], ["6", "Otro grupo"]], "raw": [[3, "Grupo chico"], [6, "Otro grupo"]]}, "ind": null}, {"t": "Alcanza con que el vendedor cumpla una de estas metas para cobrar el premio de $50.000: vender más de 3000 o tener más de 40 clientes nuevos; si no, $0.", "a": "SI con O", "w": "Alcanza con que se cumpla una de las condiciones.", "x": {"h": ["Ventas", "Clientes nuevos", "Premio"], "f": "=SI(O(A2>3000;B2>40);50000;0)", "c": "C", "rows": [["2.500", "45", "50.000"], ["2.500", "20", "0"]], "raw": [[2500, 45, 50000], [2500, 20, 0]]}, "ind": "¿Corresponde premio?"}, {"t": "Las reservas que se pagan en «Efectivo» o con «Transferencia» tienen un 10 % off; el resto paga el total.", "a": "SI con O", "w": "Alcanza con que se cumpla una de las condiciones.", "x": {"h": ["Forma de pago", "Total", "A cobrar"], "f": "=SI(O(A2=\"Efectivo\";A2=\"Transferencia\");B2*0,9;B2)", "c": "C", "rows": [["Transferencia", "2.000", "1.800"], ["Tarjeta", "2.000", "2.000"]], "raw": [["Transferencia", 2000, 1800.0], ["Tarjeta", 2000, 2000]]}, "ind": "¿Corresponde descuento?"}, {"t": "Mostrá «Bonifica» si la reserva es de Abril y el destino es «Termas»; si no, «No bonifica».", "a": "SI con Y", "w": "Tienen que cumplirse todas las condiciones a la vez.", "x": {"h": ["Mes", "Destino", "¿Bonifica?"], "f": "=SI(Y(A2=\"Abril\";B2=\"Termas\");\"Bonifica\";\"No bonifica\")", "c": "C", "rows": [["Abril", "Termas", "Bonifica"], ["Abril", "Costa", "No bonifica"]], "raw": [["Abril", "Termas", "Bonifica"], ["Abril", "Costa", "No bonifica"]]}, "ind": null}, {"t": "Las excursiones de categoría «Premium» llevan un recargo del 15 %; el resto mantiene su precio.", "a": "SI solo", "w": "Hay una sola condición.", "x": {"h": ["Categoría", "Precio", "Precio final"], "f": "=SI(A2=\"Premium\";B2*1,15;B2)", "c": "C", "rows": [["Premium", "2.000", "2.300"], ["Común", "1.200", "1.200"]], "raw": [["Premium", 2000, 2300.0], ["Común", 1200, 1200]]}, "ind": "¿Corresponde recargo?"}, {"t": "Mostrá «CAPACITAR» si los ingresos nacionales son menores que 300 o los internacionales son menores que 300; si no, «PREMIAR».", "a": "SI con O", "w": "Alcanza con que se cumpla una de las condiciones.", "x": {"h": ["Ingresos nacionales", "Ingresos internacionales", "Acción"], "f": "=SI(O(A2<300;B2<300);\"CAPACITAR\";\"PREMIAR\")", "c": "C", "rows": [["250", "400", "CAPACITAR"], ["350", "400", "PREMIAR"]], "raw": [[250, 400, "CAPACITAR"], [350, 400, "PREMIAR"]]}, "ind": null}, {"t": "En «¿Bonifica?», mostrá «Sí» si la reserva es de Marzo y «No» en los demás casos.", "a": "SI solo", "w": "Hay una sola condición.", "x": {"h": ["Mes", "¿Bonifica?"], "f": "=SI(A2=\"Marzo\";\"Sí\";\"No\")", "c": "B", "rows": [["Marzo", "Sí"], ["Mayo", "No"]], "raw": [["Marzo", "Sí"], ["Mayo", "No"]]}, "ind": null}, {"t": "Aplicá un 20 % de descuento a los grupos de 5 personas o más; al resto, el precio total.", "a": "SI solo", "w": "Hay una sola condición.", "x": {"h": ["Personas", "Precio total", "Precio final"], "f": "=SI(A2>=5;B2*0,8;B2)", "c": "C", "rows": [["6", "3.000", "2.400"], ["3", "1.800", "1.800"]], "raw": [[6, 3000, 2400.0], [3, 1800, 1800]]}, "ind": "¿Corresponde descuento?"}, {"t": "Pagá una comisión del 20 % a quienes vendieron 1900 o más o hicieron más de 50 reservas; al resto, el 10 %.", "a": "SI con O", "w": "Alcanza con que se cumpla una de las condiciones.", "x": {"h": ["Total vendido", "Reservas", "Comisión"], "f": "=SI(O(A2>=1900;B2>50);A2*0,2;A2*0,1)", "c": "C", "rows": [["1.500", "60", "300"], ["1.500", "30", "150"]], "raw": [[1500, 60, 300.0], [1500, 30, 150.0]]}, "ind": "% de comisión"}, {"t": "Las reservas de Junio con un precio total mayor que 2000 tienen un 10 % off; el resto, el precio total.", "a": "SI con Y", "w": "Tienen que cumplirse todas las condiciones a la vez.", "x": {"h": ["Mes", "Precio total", "Precio final"], "f": "=SI(Y(A2=\"Junio\";B2>2000);B2*0,9;B2)", "c": "C", "rows": [["Junio", "2.500", "2.250"], ["Junio", "1.500", "1.500"]], "raw": [["Junio", 2500, 2250.0], ["Junio", 1500, 1500]]}, "ind": "¿Corresponde descuento?"}, {"t": "Si la estadía es de 7 noches o más, aplicá un 15 % de descuento; si no, el precio total.", "a": "SI solo", "w": "Hay una sola condición.", "x": {"h": ["Noches", "Precio total", "Precio final"], "f": "=SI(A2>=7;B2*0,85;B2)", "c": "C", "rows": [["8", "4.000", "3.400"], ["3", "1.500", "1.500"]], "raw": [[8, 4000, 3400.0], [3, 1500, 1500]]}, "ind": "¿Corresponde descuento?"}, {"t": "Si el PVP supera 1000 y el servicio es «Internacional», sumá un adicional del 10 %; si no, el PVP sin cambios.", "a": "SI con Y", "w": "Tienen que cumplirse todas las condiciones a la vez.", "x": {"h": ["Tipo", "PVP", "PVP ajustado"], "f": "=SI(Y(B2>1000;A2=\"Internacional\");B2*1,1;B2)", "c": "C", "rows": [["Internacional", "1.500", "1.650"], ["Nacional", "1.500", "1.500"]], "raw": [["Internacional", 1500, 1650.0], ["Nacional", 1500, 1500]]}, "ind": "¿Corresponde adicional?"}];
+const OPCIONES = ["SI solo", "SI con Y", "SI con O"];
+const CLAVE = 'actividad-que-si-usar-parciales';
+function leer(clave, soloOpciones) {
+  try {
+    const v = JSON.parse(localStorage.getItem(clave) || '{}'), limpio = {};
+    for (const [k, r] of Object.entries(v && typeof v === 'object' ? v : {}))
+      if (/^\d+$/.test(k) && +k < DATOS.length && typeof r === 'string' && (soloOpciones ? OPCIONES.includes(r) : true)) limpio[k] = r;
+    return limpio;
+  } catch (e) { return {}; }
+}
+let respuestas = leer(CLAVE, true);
+let formulas = leer(CLAVE + '-formulas');
+const lista = document.getElementById('lista');
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const fmt = v => typeof v === 'number' ? v.toLocaleString('es-AR', { maximumFractionDigits: 2 })
+  : typeof v === 'boolean' ? (v ? 'VERDADERO' : 'FALSO') : String(v);
+function guardar() {
+  try {
+    localStorage.setItem(CLAVE, JSON.stringify(respuestas));
+    localStorage.setItem(CLAVE + '-formulas', JSON.stringify(formulas));
+  } catch (e) { /* sin almacenamiento: la actividad sigue andando sin guardar */ }
+}
+
+/* ---------- Evaluador de fórmulas (sintaxis del Excel en español) ---------- */
+class Fallo { constructor(msg) { this.msg = msg; } }
+const NOMBRES = { SI: 'SI', IF: 'SI', Y: 'Y', AND: 'Y', O: 'O', OR: 'O' };
+function tokenizar(src) {
+  // Dos convenciones según la versión o la región de Excel:
+  //   ; entre argumentos y coma o punto decimal: =SI(A2>=7;B2*0,9;B2)
+  //   , entre argumentos y punto decimal:        =SI(A2>=7,B2*0.9,B2)
+  const sep = src.replace(/[“”"][^“”"]*[“”"]/g, '').includes(';') ? ';' : ',';
+  const numero = sep === ';' ? /^(\d+([.,]\d+)?|[.,]\d+)/ : /^(\d+(\.\d+)?|\.\d+)/;
+  const toks = []; let i = 0, m;
+  while (i < src.length) {
+    const r = src.slice(i);
+    if (/^\s/.test(r)) { i++; continue; }
+    if ((m = r.match(/^[“”"]([^“”"]*)[“”"]/))) { toks.push({ t: 'str', v: m[1] }); i += m[0].length; continue; }
+    if (sep === ';' && /^[1-9]\d*\.\d{3}(?!\d)/.test(r)) throw new Fallo('Escribí los números sin punto de miles: 800000, no 800.000.');
+    if ((m = r.match(numero))) { toks.push({ t: 'num', v: parseFloat(m[0].replace(',', '.').replace(/^\./, '0.')) }); i += m[0].length; continue; }
+    if ((m = r.match(/^([A-Za-z]+)\s*\(/)) && !/^[A-Za-z]\d/.test(r)) { toks.push({ t: 'fn', v: m[1].toUpperCase() }); i += m[0].length; continue; }
+    if ((m = r.match(/^(\$?)([A-Za-z])(\$?)(\d+)/))) { toks.push({ t: 'ref', col: m[2].toUpperCase(), fila: +m[4], fija: m[3] === '$' }); i += m[0].length; continue; }
+    if (r[0] === sep) { toks.push({ t: 'op', v: ';' }); i++; continue; }
+    if ((m = r.match(/^(>=|<=|<>|[=<>+\-*\/%()&])/))) { toks.push({ t: 'op', v: m[0] }); i += m[0].length; continue; }
+    if (r[0] === ',') throw new Fallo('Mezclaste las dos formas: si separás con ; los decimales van con coma (0,9); si separás con coma, los decimales van con punto (0.9).');
+    throw new Fallo('Hay un carácter que Excel no entiende: «' + r[0] + '».');
+  }
+  return { toks, sep };
+}function analizar({ toks, sep }) {
+  let p = 0;
+  const ver = () => toks[p], es = v => toks[p] && toks[p].t === 'op' && toks[p].v === v;
+  const deOp = lista => toks[p] && toks[p].t === 'op' && lista.includes(toks[p].v);
+  function comp() { let a = suma(); while (deOp(['=', '<>', '<', '>', '<=', '>='])) { const o = toks[p++].v; a = { k: 'cmp', o, a, b: suma() }; } return a; }
+  function suma() { let a = mult(); while (deOp(['+', '-', '&'])) { const o = toks[p++].v; a = { k: 'bin', o, a, b: mult() }; } return a; }
+  function mult() { let a = unario(); while (deOp(['*', '/'])) { const o = toks[p++].v; a = { k: 'bin', o, a, b: unario() }; } return a; }
+  function unario() { if (es('-')) { p++; return { k: 'neg', a: unario() }; } if (es('+')) { p++; return unario(); } let a = prim(); while (es('%')) { p++; a = { k: 'pct', a }; } return a; }
+  function prim() {
+    const t = toks[p++];
+    if (!t) throw new Fallo('La fórmula está incompleta: revisá que no falte un paréntesis o un valor.');
+    if (t.t === 'num' || t.t === 'str') return { k: t.t, v: t.v };
+    if (t.t === 'ref') return { k: 'ref', col: t.col, fila: t.fila, fija: t.fija };
+    if (t.t === 'op' && t.v === '(') { const e = comp(); if (!es(')')) throw new Fallo('Falta cerrar un paréntesis.'); p++; return e; }
+    if (t.t === 'fn') {
+      if (!NOMBRES[t.v]) throw new Fallo('Excel no conoce la función «' + t.v + '». Usá SI, Y u O (o IF, AND y OR).');
+      const args = [];
+      if (es(')')) { p++; return { k: 'fn', n: NOMBRES[t.v], args }; }
+      for (;;) {
+        args.push(comp());
+        if (es(';')) { p++; continue; }
+        if (es(')')) { p++; break; }
+        throw new Fallo('Falta cerrar un paréntesis o un ; entre las partes de la función.');
+      }
+      return { k: 'fn', n: NOMBRES[t.v], args };
+    }
+    throw new Fallo('Sobra o falta algo cerca de «' + (t.v || '') + '».');
+  }
+  const e = comp();
+  if (p < toks.length) throw new Fallo(es(')') ? 'Sobra un paréntesis de cierre.' : 'Sobra algo al final de la fórmula, o falta un ; o un paréntesis.');
+  return e;
+}
+function aNumero(v) {
+  if (typeof v === 'number') return v;
+  if (typeof v === 'boolean') return v ? 1 : 0;
+  throw new Fallo('#¡VALOR!: la fórmula hace una cuenta con un texto.');
+}
+function aLogico(v) {
+  if (typeof v === 'boolean') return v;
+  if (typeof v === 'number') return v !== 0;
+  throw new Fallo('#¡VALOR!: la condición tiene que ser una comparación, por ejemplo A2>=7 o B2="Enero".');
+}
+const RANGO = v => typeof v === 'number' ? 0 : typeof v === 'string' ? 1 : 2;
+function evaluar(n, c) {
+  switch (n.k) {
+    case 'num': case 'str': return n.v;
+    case 'ref': {
+      const col = n.col.charCodeAt(0) - 65, fila = n.fila + (n.fija ? 0 : c.desp);
+      if (col === c.colRes && (fila === 2 || fila === 3)) throw new Fallo('Referencia circular: la fórmula usa su propia columna (' + n.col + ').');
+      if (col >= c.h.length || fila < 1 || fila > 3) return 0;
+      if (fila === 1) return c.h[col];
+      return c.raw[fila - 2][col];
+    }
+    case 'neg': return -aNumero(evaluar(n.a, c));
+    case 'pct': return aNumero(evaluar(n.a, c)) / 100;
+    case 'bin': {
+      const a = evaluar(n.a, c), b = evaluar(n.b, c);
+      if (n.o === '&') return fmt(a) + fmt(b);
+      const x = aNumero(a), y = aNumero(b);
+      if (n.o === '/' && y === 0) throw new Fallo('#¡DIV/0!: hay una división por cero.');
+      return n.o === '+' ? x + y : n.o === '-' ? x - y : n.o === '*' ? x * y : x / y;
+    }
+    case 'cmp': {
+      let a = evaluar(n.a, c), b = evaluar(n.b, c), r;
+      if (typeof a === 'string') a = a.toLowerCase();
+      if (typeof b === 'string') b = b.toLowerCase();
+      r = RANGO(a) !== RANGO(b) ? RANGO(a) - RANGO(b) : (a < b ? -1 : a > b ? 1 : 0);
+      return { '=': r === 0, '<>': r !== 0, '<': r < 0, '>': r > 0, '<=': r <= 0, '>=': r >= 0 }[n.o];
+    }
+    case 'fn': {
+      if (n.n === 'SI') {
+        if (n.args.length < 2 || n.args.length > 3) throw new Fallo(c.sep === ','
+          ? 'SI lleva tres partes separadas por coma. Si separás con coma, los decimales van con punto: 0.9, no 0,9.'
+          : 'SI lleva tres partes: =SI(condición; valor si se cumple; valor si no).');
+        return aLogico(evaluar(n.args[0], c)) ? evaluar(n.args[1], c) : (n.args.length > 2 ? evaluar(n.args[2], c) : false);
+      }
+      if (!n.args.length) throw new Fallo(n.n + ' necesita al menos una condición.');
+      const vs = n.args.map(a => aLogico(evaluar(a, c)));
+      return n.n === 'Y' ? vs.every(Boolean) : vs.some(Boolean);
+    }
+  }
+}
+function funcionesUsadas(n, out = new Set()) {
+  if (!n || typeof n !== 'object') return out;
+  if (n.k === 'fn') { out.add(n.n); n.args.forEach(a => funcionesUsadas(a, out)); }
+  ['a', 'b'].forEach(k => funcionesUsadas(n[k], out));
+  return out;
+}
+const iguales = (a, b) => typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) < 0.005
+  : typeof a === 'string' && typeof b === 'string' ? a.trim().toLowerCase() === b.trim().toLowerCase() : a === b;
+
+function comprobar(i, texto) {
+  const d = DATOS[i], x = d.x, card = document.getElementById('q' + i);
+  const ponerValores = v => { if (card._st) { card._st.vals = v; card._mostrar(); } };
+  const avisar = msg => { card.classList.add('intento'); card.querySelector('.devolucion').innerHTML = '<span>✘ ' + esc(msg) + '</span>'; };
+  const limpiarCeldas = () => ponerValores(null);
+  texto = texto.trim();
+  if (!texto) return avisar('Escribí la fórmula en la barra.');
+  if (texto[0] !== '=') { limpiarCeldas(); return avisar('La fórmula tiene que empezar con =.'); }
+  let arbol, vals;
+  try {
+    const lex = tokenizar(texto.slice(1));
+    arbol = analizar(lex);
+    const c = { h: x.h, raw: x.raw, colRes: x.h.length - 1, sep: lex.sep };
+    vals = [0, 1].map(desp => evaluar(arbol, Object.assign({ desp }, c)));
+  } catch (e) {
+    if (!(e instanceof Fallo)) throw e;
+    limpiarCeldas(); return avisar(e.msg);
+  }
+  ponerValores(vals);
+  const esperado = x.raw.map(r => r[r.length - 1]);
+  const usa = funcionesUsadas(arbol);
+  if (!vals.every((v, k) => iguales(v, esperado[k])))
+    return avisar('No da el resultado correcto en ' + x.c + '2 o en ' + x.c + '3. Revisá la condición y los dos resultados.');
+  const pide = d.a === OPCIONES[1] ? 'Y' : d.a === OPCIONES[2] ? 'O' : '';
+  const bien = usa.has('SI') && (pide ? usa.has(pide) && !usa.has(pide === 'Y' ? 'O' : 'Y') : !usa.has('Y') && !usa.has('O'));
+  if (!bien) return avisar('Da el resultado, pero este enunciado se resuelve con ' + d.a + '.');
+  respuestas[i] = d.a; formulas[i] = texto; guardar(); pintar(i); marcador();
+}
+
+/* ---------- Pantalla ---------- */
+function ejemplo(i, resuelto) {
+  const x = DATOS[i].x;
+  const letras = x.h.map((_, k) => String.fromCharCode(65 + k));
+  let t = '<table><thead><tr><th></th>' + letras.map(l => '<th>' + l + '</th>').join('') + '</tr></thead><tbody>';
+  t += '<tr><th class="fila">1</th>' + x.h.map(h => '<td>' + esc(h) + '</td>').join('') + '</tr>';
+  x.rows.forEach((r, k) => {
+    t += '<tr><th class="fila">' + (k + 2) + '</th>' + r.map((v, j) => j === r.length - 1 ? (resuelto ? '<td class="res">' + esc(v) + '</td>' : (k === 0 ? '<td class="vacia editable"><input class="celda" size="1" aria-label="Celda ' + x.c + '2" autocomplete="off" spellcheck="false"></td>' : '<td class="vacia"></td>')) : '<td>' + esc(v) + '</td>').join('') + '</tr>';
+  });
+  t += '</tbody></table>';
+  if (resuelto) return t + '<div class="formula"><span>' + x.c + '2:</span><input readonly aria-label="Fórmula de ' + x.c + '2" value="' + esc(formulas[i] || x.f) + '"><span>(copiada a ' + x.c + '3)</span></div>';
+  return t + '<form class="formula"><span>' + x.c + '2:</span><input aria-label="Fórmula de ' + x.c + '2" placeholder="Escribí la fórmula" autocomplete="off" spellcheck="false"><button type="submit">Comprobar</button></form>';
+}
+function pintar(i) {
+  const d = DATOS[i], r = respuestas[i], card = document.getElementById('q' + i);
+  card.className = 'tarjeta' + (r ? (r === d.a ? ' bien' : ' mal') : '');
+  card.querySelectorAll('.opciones button').forEach(b => {
+    b.disabled = !!r;
+    b.className = r && b.dataset.op === d.a ? 'correcta' : (r && b.dataset.op === r ? 'elegida-mal' : '');
+  });
+  card.querySelector('.devolucion').innerHTML = !r ? '' : '<span>' + (r === d.a
+    ? '✔ <b>Correcto.</b> ' + (formulas[i] ? 'Tu fórmula da el resultado esperado. ' : '')
+    : '✘ <b>Era ' + d.a + '.</b> ') + d.w + '</span>';
+  const ej = card.querySelector('.ejemplo');
+  ej.innerHTML = ejemplo(i, !!r);
+  card._st = null;
+  const form = ej.querySelector('form');
+  if (form) conectar(i, card, form);
+}
+function conectar(i, card, form) {
+  const bar = form.querySelector('input'), cel = card.querySelector('input.celda');
+  const td2 = cel.parentElement, td3 = card.querySelectorAll('tbody tr')[2].lastElementChild;
+  const st = card._st = { f: '', vals: null };
+  card._mostrar = () => {
+    const foco = document.activeElement;
+    if (foco !== cel) cel.value = foco === bar || !st.vals ? st.f : fmt(st.vals[0]);
+    td2.className = 'editable ' + (st.vals ? 'intento' : 'vacia');
+    td3.className = st.vals ? 'intento' : 'vacia';
+    td3.textContent = st.vals ? fmt(st.vals[1]) : '';
+  };
+  const ajustar = () => {
+    cel.style.width = td2.offsetWidth + 'px';
+    if (cel.scrollWidth > cel.clientWidth) cel.style.width = (cel.scrollWidth + 16) + 'px';
+  };
+  bar.oninput = () => { st.f = bar.value; card._mostrar(); };
+  bar.onfocus = bar.onblur = () => card._mostrar();
+  cel.onfocus = () => { cel.value = st.f; ajustar(); };
+  cel.oninput = () => { st.f = cel.value; bar.value = cel.value; ajustar(); };
+  cel.onblur = () => { cel.style.width = ''; card._mostrar(); };
+  cel.onkeydown = e => {
+    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); cel.blur(); comprobar(i, st.f); }
+    else if (e.key === 'Escape') cel.blur();
+  };
+  form.onsubmit = e => { e.preventDefault(); st.f = bar.value; comprobar(i, st.f); };
+}
+function marcador() {
+  const hechas = Object.keys(respuestas).length;
+  const ok = Object.entries(respuestas).filter(([i, r]) => DATOS[i].a === r).length;
+  document.getElementById('ok').textContent = ok;
+  document.getElementById('hechas').textContent = hechas;
+  document.getElementById('barra').style.width = (hechas / DATOS.length * 100) + '%';
+  const fin = document.getElementById('final');
+  fin.style.display = hechas === DATOS.length ? 'block' : 'none';
+  fin.innerHTML = 'Terminaste: <b>' + ok + ' de ' + DATOS.length + '</b> correctas.';
+}
+DATOS.forEach((d, i) => {
+  const card = document.createElement('div');
+  card.id = 'q' + i;
+  card.innerHTML = '<div class="enunciado"><span class="num">' + (i + 1) + '</span><span></span></div>'
+    + '<div class="opciones"></div><div class="ejemplo"></div><div class="devolucion" role="status"></div>';
+  card.querySelector('.enunciado span:last-child').textContent = d.t;
+  const ops = card.querySelector('.opciones');
+  OPCIONES.forEach(op => {
+    const b = document.createElement('button');
+    b.textContent = op; b.dataset.op = op;
+    b.onclick = () => { respuestas[i] = op; guardar(); pintar(i); marcador(); };
+    ops.appendChild(b);
+  });
+  lista.appendChild(card);
+  pintar(i);
+});
+document.getElementById('reiniciar').onclick = () => {
+  if (!confirm('¿Borrar todas las respuestas?')) return;
+  respuestas = {}; formulas = {}; guardar();
+  DATOS.forEach((_, i) => pintar(i)); marcador(); window.scrollTo(0, 0);
+};
+marcador();
+</script></body>
+</html>
