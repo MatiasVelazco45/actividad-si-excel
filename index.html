@@ -14,26 +14,12 @@
   body { margin:0; font-family: Arial, Helvetica, sans-serif; color:var(--texto); background:var(--fondo); }
   header { position:sticky; top:0; z-index:5; background:var(--cabecera); color:var(--texto); padding:14px 20px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; border-bottom:1px solid var(--borde); }
   header h1 { margin:0; font-size:22px; }
-  .marcador { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; font-size:16px; color:var(--suave); }
+  .marcador { display:flex; gap:14px; align-items:center; font-size:16px; color:var(--suave); }
   .marcador b { font-size:20px; color:var(--texto); font-variant-numeric:tabular-nums; }
   button.reiniciar { background:transparent; color:var(--acento-texto); border:2px solid var(--acento); border-radius:6px; padding:8px 14px; min-height:44px; font-weight:bold; cursor:pointer; font-size:14px; }
   button.compartir { display:inline-flex; align-items:center; gap:8px; background:#fff; color:#111; border:2px solid #fff; border-radius:6px; padding:8px 14px; min-height:44px; font-weight:bold; cursor:pointer; font-size:14px; }
   button.compartir:hover { background:#e6ece7; border-color:#e6ece7; }
-  .titulo { display:flex; align-items:center; gap:12px; min-width:0; }
-  .menu-btn { flex:none; width:44px; height:44px; display:grid; place-items:center; border:2px solid var(--borde); border-radius:6px; background:transparent; color:var(--texto); cursor:pointer; }
-  .menu-btn:hover { border-color:var(--acento); background:var(--acento-fondo); }
-  dialog.menu { margin:0; inset:0 auto 0 0; height:100dvh; max-height:none; width:min(300px, 85vw); padding:0; border:0; border-right:1px solid var(--borde); background:var(--tarjeta); color:var(--texto); }
-  dialog.menu::backdrop { background:rgba(8,12,10,.7); }
-  dialog.menu[open] { animation:menuEntra .18s ease-out; }
-  @keyframes menuEntra { from { transform:translateX(-100%); } to { transform:none; } }
-  .menu-cabecera { display:flex; justify-content:flex-end; padding:8px; background:var(--cabecera); border-bottom:1px solid var(--borde); }
-  .menu-x { width:44px; height:44px; border:0; background:transparent; color:var(--suave); font-size:28px; line-height:1; cursor:pointer; }
-  .menu-x:hover { color:var(--texto); }
-  dialog.menu nav { display:flex; flex-direction:column; padding:8px; gap:4px; }
-  dialog.menu nav a { display:flex; align-items:center; min-height:48px; padding:0 14px; border-radius:6px; color:var(--texto); text-decoration:none; font-weight:bold; }
-  dialog.menu nav a:hover { background:var(--acento-fondo); }
-  dialog.menu nav a[aria-current="page"] { background:var(--acento-fondo); color:var(--acento-texto); box-shadow:inset 4px 0 0 var(--acento); }
-  .menu-btn:focus-visible, .menu-x:focus-visible, dialog.menu nav a:focus-visible { outline:3px solid var(--acento-texto); outline-offset:2px; }  button.reiniciar:hover { background:var(--acento-fondo); }
+  button.reiniciar:hover { background:var(--acento-fondo); }
   main { max-width:860px; margin:0 auto; padding:20px 16px 60px; }
   .consigna { background:var(--tarjeta); border:1px solid var(--borde); border-radius:8px; padding:14px 18px; margin-bottom:18px; line-height:1.5; }
   .consigna b { color:var(--acento-texto); }
@@ -100,14 +86,13 @@
   dialog.aviso .cerrar-x:hover { color:var(--texto); }
   dialog.aviso .enviar.copiado { background:#3d9a65; border-color:#3d9a65; }
   dialog.aviso .estado { min-height:22px; margin:0 0 10px; font-size:14px; color:var(--acento-texto); }  @media (max-width:560px){ .ejemplo { margin-left:0; overflow-x:auto; } }
-  @media (max-width:560px){ header { position:static; } }
   @media (max-width:560px){ .opciones, .devolucion { margin-left:0; } .devolucion { min-height:108px; } }
   @media (prefers-reduced-motion: reduce){ * { transition:none !important; } }
 </style>
 </head>
-<body data-pagina="si">
+<body>
 <header>
-  <div class="titulo"><button class="menu-btn" type="button" id="abrirMenu" aria-label="Abrir menú"><!-- ícono de Lucide (lucide.dev, ISC) --><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button><h1>¿Qué SI usarías?</h1></div>
+  <h1>¿Qué SI usarías?</h1>
   <div class="marcador">
     <span>Correctas: <b id="ok">0</b> de 50</span>
     <span>Respondidas: <b id="hechas">0</b></span>
@@ -124,15 +109,7 @@
   <div id="lista"></div>
   <div class="final" id="final"></div>
 </main>
-<dialog class="menu" id="menu" aria-label="Menú">
-  <div class="menu-cabecera">
-    <button class="menu-x" type="button" id="cerrarMenu" aria-label="Cerrar menú">&times;</button>
-  </div>
-  <nav>
-    <a href="./" data-pagina="si">¿Qué SI usarías?</a>
-    <a href="ejercicio-1.html" data-pagina="ej1">Ejercicio 1: la tabla</a>
-  </nav>
-</dialog><dialog class="aviso" id="avisoReinicio" aria-labelledby="avisoTitulo" aria-describedby="avisoTexto">
+<dialog class="aviso" id="avisoReinicio" aria-labelledby="avisoTitulo" aria-describedby="avisoTexto">
   <form method="dialog">
     <h2 id="avisoTitulo">¿Volver a empezar?</h2>
     <p id="avisoTexto"></p>
@@ -510,16 +487,5 @@ if (ENLACE) {
     caja.querySelector('b').textContent = REV.nombre || 'sin nombre';
   }
 }marcador();
-(() => {
-  const menu = document.getElementById('menu');
-  const actual = document.body.dataset.pagina;
-  menu.querySelectorAll('a').forEach(a => { if (a.dataset.pagina === actual) a.setAttribute('aria-current', 'page'); });
-  document.getElementById('abrirMenu').onclick = () => menu.showModal();
-  document.getElementById('cerrarMenu').onclick = () => menu.close();
-  menu.addEventListener('click', e => {
-    if (e.target !== menu) return;
-    const r = menu.getBoundingClientRect();
-    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) menu.close();
-  });
-})();</script></body>
+</script></body>
 </html>
