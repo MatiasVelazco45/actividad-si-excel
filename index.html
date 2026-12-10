@@ -76,12 +76,13 @@
   dialog.aviso label { display:block; margin-bottom:14px; font-weight:bold; }
   dialog.aviso input { display:block; width:100%; margin-top:6px; min-height:44px; padding:0 12px; border:2px solid var(--borde); border-radius:6px; background:#111915; color:var(--texto); font:inherit; font-weight:normal; }
   dialog.aviso input:focus-visible { outline:3px solid var(--acento-texto); outline-offset:1px; }
-  dialog.aviso .enviar { background:var(--acento); color:#10201a; border:2px solid var(--acento); }
+  dialog.aviso .enviar { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-width:172px; background:var(--acento); color:#10201a; border:2px solid var(--acento); }
   dialog.aviso .enviar:disabled { opacity:.4; cursor:default; }
-  dialog.aviso .aviso-cabecera { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:-8px -8px 12px 0; }
+  dialog.aviso .aviso-cabecera { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:-22px -22px 18px; padding:8px 8px 8px 22px; background:var(--cabecera); border-bottom:1px solid var(--borde); border-radius:10px 10px 0 0; }
   dialog.aviso .aviso-cabecera h2 { margin:0; }
   dialog.aviso .cerrar-x { flex:none; width:44px; min-height:44px; padding:0; border:0; background:transparent; color:var(--suave); font-size:28px; line-height:1; font-weight:normal; }
   dialog.aviso .cerrar-x:hover { color:var(--texto); }
+  dialog.aviso .enviar.copiado { background:#3d9a65; border-color:#3d9a65; }
   dialog.aviso .estado { min-height:22px; margin:0 0 10px; font-size:14px; color:var(--acento-texto); }  @media (max-width:560px){ .ejemplo { margin-left:0; overflow-x:auto; } }
   @media (max-width:560px){ .opciones, .devolucion { margin-left:0; } .devolucion { min-height:108px; } }
   @media (prefers-reduced-motion: reduce){ * { transition:none !important; } }
@@ -445,18 +446,30 @@ function habilitarG() {
 }
 document.getElementById('guardar').onclick = () => {
   try { nombreG.value = localStorage.getItem(CLAVE + '-nombre') || ''; } catch (e) {}
-  estadoG.textContent = ''; habilitarG(); avisoG.showModal(); nombreG.focus();
+  estadoG.textContent = ''; textoCopiar(false); habilitarG(); avisoG.showModal(); nombreG.focus();
 };
 nombreG.oninput = () => {
   estadoG.textContent = ''; habilitarG();
   try { localStorage.setItem(CLAVE + '-nombre', nombreG.value.trim()); } catch (e) {}
 };
-document.getElementById('guardarCopiar').onclick = async () => {
+/* Íconos de Lucide (lucide.dev, licencia ISC) */
+const ICONO_COPIAR = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
+const ICONO_OK = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+const botonCopiar = document.getElementById('guardarCopiar');
+let esperaCopiar;
+function textoCopiar(copiado) {
+  botonCopiar.innerHTML = (copiado ? ICONO_OK : ICONO_COPIAR) + '<span>' + (copiado ? 'Link copiado' : 'Copiar link') + '</span>';
+  botonCopiar.classList.toggle('copiado', copiado);
+}
+textoCopiar(false);
+botonCopiar.onclick = async () => {
   const url = linkG();
-  try { await navigator.clipboard.writeText(url); estadoG.textContent = 'Link copiado. Pegalo donde se lo mandes a tu profe.'; }
-  catch (e) { nombreG.blur(); prompt('Copiá este link:', url); }
-};
-document.getElementById('guardarCerrar').onclick = () => avisoG.close('cancelar');
+  try { await navigator.clipboard.writeText(url); }
+  catch (e) { prompt('Copiá este link:', url); return; }
+  textoCopiar(true);
+  clearTimeout(esperaCopiar);
+  esperaCopiar = setTimeout(() => textoCopiar(false), 2500);
+};document.getElementById('guardarCerrar').onclick = () => avisoG.close('cancelar');
 nombreG.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
 fuera(avisoG);
 if (ENLACE) {
