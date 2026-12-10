@@ -73,10 +73,10 @@
   .revision { background:var(--acento-fondo); border:2px solid var(--acento); border-radius:8px; padding:14px 18px; margin-bottom:18px; font-size:17px; line-height:1.5; }
   .revision.danado { background:var(--rojo-fondo); border-color:var(--rojo); }
   .revision a { color:var(--acento-texto); }
-  dialog.aviso label { display:block; margin-bottom:14px; font-weight:bold; }
+  dialog.aviso label { display:block; margin-bottom:18px; font-weight:bold; }
   dialog.aviso input { display:block; width:100%; margin-top:6px; min-height:44px; padding:0 12px; border:2px solid var(--borde); border-radius:6px; background:#111915; color:var(--texto); font:inherit; font-weight:normal; }
   dialog.aviso input:focus-visible { outline:3px solid var(--acento-texto); outline-offset:1px; }
-  dialog.aviso .enviar { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-width:172px; background:var(--acento); color:#10201a; border:2px solid var(--acento); }
+  dialog.aviso .enviar { display:inline-flex; align-items:center; justify-content:center; gap:8px; width:180px; white-space:nowrap; background:var(--acento); color:#10201a; border:2px solid var(--acento); }
   dialog.aviso .enviar:disabled { opacity:.4; cursor:default; }
   dialog.aviso .aviso-cabecera { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:-22px -22px 18px; padding:8px 8px 8px 22px; background:var(--cabecera); border-bottom:1px solid var(--borde); border-radius:10px 10px 0 0; }
   dialog.aviso .aviso-cabecera h2 { margin:0; }
@@ -123,8 +123,7 @@
       <h2 id="guardarTitulo">Guardar respuestas</h2>
       <button class="cerrar-x" type="button" id="guardarCerrar" aria-label="Cerrar">&times;</button>
     </div>
-    <label>Tu nombre<input id="guardarNombre" maxlength="60" autocomplete="name"></label>
-    <p class="estado" id="guardarEstado" role="status"></p>
+    <label>Tu nombre<input id="guardarNombre" maxlength="60" autocomplete="name" placeholder="Escribí tu nombre"></label>
     <div class="acciones">
       <button class="enviar" type="button" id="guardarCopiar">Copiar link</button>
     </div>
@@ -434,7 +433,6 @@ fuera(aviso);function contar() {
   return { hechas, ok: Object.entries(respuestas).filter(([i, r]) => DATOS[i].a === r).length };
 }
 const avisoG = document.getElementById('avisoGuardar'), nombreG = document.getElementById('guardarNombre');
-const estadoG = document.getElementById('guardarEstado');
 function linkG() {
   const base = location.protocol === 'file:' ? PAGINA : location.origin + location.pathname;
   return base + '#r=' + codificar(nombreG.value.trim());
@@ -442,14 +440,16 @@ function linkG() {
 function habilitarG() {
   const listo = nombreG.value.trim().length > 0 && Object.keys(respuestas).length > 0;
   avisoG.querySelectorAll('.enviar').forEach(b => b.disabled = !listo);
-  if (!listo) estadoG.textContent = Object.keys(respuestas).length ? 'Escribí tu nombre para continuar.' : 'Todavía no respondiste ningún enunciado.';
+  const hay = Object.keys(respuestas).length > 0;
+  nombreG.disabled = !hay;
+  nombreG.placeholder = hay ? 'Escribí tu nombre' : 'Todavía no respondiste ningún enunciado';
 }
 document.getElementById('guardar').onclick = () => {
   try { nombreG.value = localStorage.getItem(CLAVE + '-nombre') || ''; } catch (e) {}
-  estadoG.textContent = ''; textoCopiar(false); habilitarG(); avisoG.showModal(); nombreG.focus();
+  textoCopiar(false); habilitarG(); avisoG.showModal(); nombreG.focus();
 };
 nombreG.oninput = () => {
-  estadoG.textContent = ''; habilitarG();
+  habilitarG();
   try { localStorage.setItem(CLAVE + '-nombre', nombreG.value.trim()); } catch (e) {}
 };
 /* Íconos de Lucide (lucide.dev, licencia ISC) */
