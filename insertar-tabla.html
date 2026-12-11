@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insertar la tabla y elegir el diseño</title>
+<style>
+  :root {
+    --fondo:#141d18; --tarjeta:#1d2a23; --borde:#2c3f34; --cabecera:#173527;
+    --texto:#e4ece3; --suave:#a8bba9; --acento:#4fb37a; --acento-texto:#8fd9ad;
+    --acento-fondo:rgba(79,179,122,.14); --rojo:#d96b6b; --rojo-fondo:rgba(217,107,107,.14);
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:Arial, Helvetica, sans-serif; color:var(--texto); background:var(--fondo); line-height:1.5; }
+  header { position:sticky; top:0; z-index:5; background:var(--cabecera); padding:14px 20px; display:flex; align-items:center; border-bottom:1px solid var(--borde); }
+  header h1 { margin:0; font-size:22px; }
+  main { max-width:860px; margin:0 auto; padding:20px 16px 60px; display:flex; flex-direction:column; gap:18px; }
+  h2 { margin:8px 0 0; font-size:19px; }
+  main a { color:var(--acento-texto); }
+  mark { background:rgba(79,179,122,.3); color:var(--texto); padding:0 3px; border-radius:3px; }
+  main > .resta { margin-top:0; padding:14px 18px; }
+  .tarjeta { background:var(--tarjeta); border:1px solid var(--borde); border-radius:8px; padding:16px 18px; scroll-margin-top:90px; }
+  .tarjeta h3 { margin:0 0 4px; font-size:18px; }
+  .puntos { color:var(--suave); font-size:14px; margin:0 0 12px; }
+  table.consignas { width:100%; border-collapse:collapse; font-size:15px; }
+  table.consignas th, table.consignas td { text-align:left; vertical-align:top; padding:10px 12px; border-bottom:1px solid var(--borde); }
+  table.consignas th { color:var(--suave); font-weight:normal; font-size:13px; }
+  table.consignas td:first-child { font-weight:bold; white-space:nowrap; }
+  table.consignas a { color:var(--acento-texto); }
+  .cita { font-style:italic; }
+  .nota { color:var(--suave); font-size:13px; }
+  ol.pasos { margin:0; padding-left:22px; display:flex; flex-direction:column; gap:8px; }
+  .ruta { display:inline-block; padding:1px 8px; border-radius:4px; background:#111915; border:1px solid var(--borde); font-size:14px; white-space:nowrap; }
+  code { font-family:Consolas, "DejaVu Sans Mono", monospace; background:#fff; color:#000; padding:1px 6px; border-radius:3px; font-size:14px; }
+  .resta { margin-top:14px; padding:10px 14px; border-radius:6px; background:var(--rojo-fondo); }
+  .resta b { color:#f0a3a3; }
+  .resta ul { margin:4px 0 0; padding-left:20px; }
+  @media (max-width:600px) {
+    table.consignas thead { display:none; }
+    table.consignas tr { display:block; border-bottom:1px solid var(--borde); padding:8px 0; }
+    table.consignas td { display:block; border:0; padding:2px 0; white-space:normal; }
+    table.consignas td[data-label]::before { content:attr(data-label) ": "; color:var(--suave); font-style:normal; font-weight:normal; font-size:13px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } * { animation:none !important; transition:none !important; } }
+  .titulo { display:flex; align-items:center; gap:12px; min-width:0; }
+  .menu-btn { flex:none; width:44px; height:44px; display:grid; place-items:center; border:2px solid var(--borde); border-radius:6px; background:transparent; color:var(--texto); cursor:pointer; }
+  .menu-btn:hover { border-color:var(--acento); background:var(--acento-fondo); }
+  dialog.menu { margin:0; inset:0 auto 0 0; height:100dvh; max-height:none; width:min(360px, 92vw); padding:0; border:0; border-right:1px solid var(--borde); background:var(--tarjeta); color:var(--texto); }
+  dialog.menu::backdrop { background:rgba(8,12,10,.7); }
+  dialog.menu[open] { animation:menuEntra .18s ease-out; }
+  @keyframes menuEntra { from { transform:translateX(-100%); } to { transform:none; } }
+  .menu-cabecera { display:flex; justify-content:flex-end; padding:8px; background:var(--cabecera); border-bottom:1px solid var(--borde); }
+  .menu-x { width:44px; height:44px; border:0; background:transparent; color:var(--suave); font-size:28px; line-height:1; cursor:pointer; }
+  .menu-x:hover { color:var(--texto); }
+  dialog.menu nav { display:flex; flex-direction:column; padding:8px 8px 8px 0; gap:12px; }
+  .sec-cabecera { display:flex; align-items:center; justify-content:space-between; gap:4px; }
+  .sec-cabecera h2 { margin:0; padding:0 14px; }
+  .sec-cabecera .mover { flex:none; width:44px; height:44px; }
+  .menu-seccion.arrastrando { background:var(--acento-fondo); outline:2px dashed var(--acento); outline-offset:-2px; border-radius:6px; }
+  .menu-seccion h2 { margin:0; padding:0 14px; font-size:12px; font-weight:bold; letter-spacing:.08em; text-transform:uppercase; color:var(--suave); }
+  .menu-seccion + .menu-seccion { border-top:1px solid var(--borde); padding-top:10px; }
+  .menu-lista { display:flex; flex-direction:column; gap:4px; }
+
+  dialog.menu nav a { display:flex; align-items:center; min-height:48px; padding:0 14px; border-radius:6px; color:var(--texto); text-decoration:none; font-weight:bold; }
+  dialog.menu nav a:hover { background:var(--acento-fondo); }
+  dialog.menu nav a[aria-current="page"] { background:var(--acento-fondo); color:var(--acento-texto); }
+  .menu-btn:focus-visible, .menu-x:focus-visible, dialog.menu nav a:focus-visible { outline:3px solid var(--acento-texto); outline-offset:2px; }  .menu-item { display:flex; align-items:center; gap:4px; border-radius:6px; }
+  .menu-item a { flex:1; }
+  .menu-item.arrastrando { background:var(--acento-fondo); outline:2px dashed var(--acento); outline-offset:-2px; }
+  .mover { flex:none; width:44px; height:44px; display:grid; place-items:center; border:0; border-radius:6px; background:transparent; color:var(--suave); cursor:grab; touch-action:none; }
+  .mover:hover { color:var(--texto); background:var(--acento-fondo); }
+  .menu-item.arrastrando .mover { cursor:grabbing; }
+  .mover:focus-visible { outline:3px solid var(--acento-texto); outline-offset:-3px; }
+  .grupo > span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .grupo .pts { flex:none; margin-left:auto; padding:1px 5px; border-radius:999px; background:rgba(255,255,255,.07); color:var(--suave); font-size:10.5px; font-weight:normal; white-space:nowrap; }
+  dialog.menu nav a .pts { flex:none; margin-left:auto; padding:1px 5px; border-radius:999px; background:rgba(255,255,255,.07); color:var(--suave); font-size:10.5px; font-weight:normal; white-space:nowrap; }
+  .menu-grupo { border-radius:6px; }
+  .menu-grupo.arrastrando { background:var(--acento-fondo); outline:2px dashed var(--acento); outline-offset:-2px; }
+  .grupo { flex:1; display:flex; align-items:center; gap:4px; min-width:0; font-size:14.5px; min-height:48px; padding:0 10px 0 14px; border:0; border-radius:6px; background:transparent; color:var(--texto); font:inherit; font-weight:bold; text-align:left; cursor:pointer; }
+  .grupo:hover { background:var(--acento-fondo); }
+  .grupo svg { flex:none; width:16px; height:16px; transition:transform .15s; }
+  .grupo[aria-expanded="true"] svg { transform:rotate(180deg); }
+  .grupo:focus-visible { outline:3px solid var(--acento-texto); outline-offset:-3px; }
+  dialog.menu .sub { display:flex; flex-direction:column; gap:2px; padding:2px 0 6px 14px; }
+  dialog.menu .sub[hidden] { display:none; }
+  dialog.menu .sub a { font-weight:normal; min-height:44px; }  .tarjeta, .consigna { border:1px solid #46685a !important; box-shadow:0 1px 0 rgba(255,255,255,.03) inset, 0 6px 18px rgba(0,0,0,.25); }
+  .tarjeta.bien { border-color:var(--acento) !important; }
+  .tarjeta.mal { border-color:var(--rojo) !important; }
+  .resta { border:1px solid #7a4545; }
+  .tarjeta > h3 { margin:-16px -18px 14px; padding:12px 18px; background:var(--cabecera); border-bottom:1px solid #46685a; border-radius:8px 8px 0 0; }
+  .tarjeta > h3 + .puntos { margin-top:-6px; }
+  .resta > b { display:block; margin:-10px -14px 8px; padding:9px 14px; background:rgba(217,107,107,.16); border-bottom:1px solid #7a4545; border-radius:6px 6px 0 0; }
+  main > .resta > b { margin:-14px -18px 10px; padding:11px 18px; }
+  table.consignas th:first-child, table.consignas td:first-child { padding-left:0; }
+  ol.pasos { padding-left:0; list-style:none; counter-reset:paso; }
+  ol.pasos > li { position:relative; padding-left:26px; counter-increment:paso; }
+  ol.pasos > li::before { content:counter(paso) "."; position:absolute; left:0; top:0; font-variant-numeric:tabular-nums; }
+  .resta ul { padding-left:0; list-style:none; }
+  .resta li { position:relative; padding-left:18px; }
+  .resta li::before { content:"•"; position:absolute; left:2px; top:0; }
+  header { position:relative; }
+  .titulo { flex:1; justify-content:center; padding:0 56px; }
+  .titulo h1 { text-align:center; }
+  .menu-btn { position:absolute; left:20px; top:50%; transform:translateY(-50%); z-index:1; }
+  .zona-img { margin-top:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:96px; padding:16px; border:2px dashed #46685a; border-radius:8px; color:var(--suave); text-align:center; cursor:pointer; transition:border-color .15s, background .15s; }
+  .zona-img:hover, .zona-img:focus-visible, .zona-img.encima { border-color:var(--acento); background:var(--acento-fondo); color:var(--texto); outline:none; }
+  .zona-img.chica { min-height:52px; padding:10px; flex-direction:row; }
+  .zona-img b { color:var(--texto); }
+  .zona-img small { font-size:13px; }
+  .galeria { margin-top:14px; display:flex; flex-wrap:wrap; align-items:flex-start; gap:10px; }
+  .galeria:empty { display:none; }
+  .galeria figure { position:relative; margin:0; max-width:100%; border:1px solid #46685a; border-radius:6px; background:#111915; touch-action:none; }
+  .galeria figure.arrastrando { opacity:.6; outline:2px dashed var(--acento); outline-offset:2px; }
+  .galeria figure.estirando { outline:2px solid var(--acento); outline-offset:2px; }
+  .galeria img { display:block; width:100%; height:auto; border-radius:5px; cursor:zoom-in; user-select:none; }
+  .galeria .quitar, .galeria .mover-img { position:absolute; top:6px; width:36px; height:36px; display:grid; place-items:center; border:0; border-radius:6px; background:rgba(20,29,24,.85); color:var(--texto); cursor:pointer; }
+  .galeria .quitar { right:6px; font-size:20px; }
+  .galeria .quitar:hover { background:var(--rojo); color:#241212; }
+  .galeria .mover-img { left:6px; cursor:grab; touch-action:none; }
+  .galeria .mover-img:hover { background:var(--acento); color:#10201a; }
+  .estirar { position:absolute; top:0; bottom:0; width:14px; cursor:ew-resize; touch-action:none; }
+  .estirar.izq { left:-7px; }
+  .estirar.der { right:-7px; }
+  .estirar::after { content:""; position:absolute; top:50%; left:50%; width:6px; height:40px; transform:translate(-50%,-50%); border-radius:3px; background:var(--acento); opacity:0; transition:opacity .15s; }
+  figure:hover .estirar::after, .estirar:focus-visible::after, figure.estirando .estirar::after { opacity:1; }
+  .estirar:focus-visible { outline:none; }
+  .galeria button:focus-visible { outline:3px solid var(--acento-texto); outline-offset:2px; }  .galeria .salto { flex-basis:100%; height:0; }
+  .galeria .quitar, .galeria .mover-img { opacity:0; transition:opacity .15s; }
+  .galeria figure:hover .quitar, .galeria figure:hover .mover-img, .galeria figure:focus-within .quitar, .galeria figure:focus-within .mover-img, .galeria figure.arrastrando .mover-img { opacity:1; }
+  @media (hover:none) { .galeria .quitar, .galeria .mover-img { opacity:1; } }
+  .galeria figure[data-caer="izq"] { box-shadow:-5px 0 0 var(--acento); }
+  .galeria figure[data-caer="der"] { box-shadow:5px 0 0 var(--acento); }
+  .galeria figure[data-caer="abajo"] { box-shadow:0 5px 0 var(--acento); }
+  .galeria figure[data-caer="arriba"] { box-shadow:0 -5px 0 var(--acento); }
+  dialog.visor { max-width:96vw; max-height:96vh; padding:0; border:0; background:transparent; }
+  dialog.visor::backdrop { background:rgba(8,12,10,.85); }
+  dialog.visor img { display:block; max-width:96vw; max-height:96vh; }</style>
+</head>
+<body data-pagina="insertar">
+<header>
+  <div class="titulo"><button class="menu-btn" type="button" id="abrirMenu" aria-label="Abrir menú"><!-- ícono de Lucide (lucide.dev, ISC) --><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button><h1>Insertar la tabla y elegir el diseño</h1></div>
+</header>
+<main>
+  <div class="tarjeta">
+    <h3>¿Qué pidieron los exámenes?</h3>
+    <table class="consignas">
+      <thead><tr><th>Examen</th><th>Consigna</th></tr></thead>
+      <tbody>
+        <tr><td>Final 2025</td><td data-label="Consigna" class="cita">«<mark>Crea una tabla verdadera</mark> o estructurada (también llamada real). (0,5 puntos).»</td></tr>
+        <tr><td>Final 2024</td><td data-label="Consigna" class="cita">«<mark>Crea una tabla verdadera</mark> o estructurada, insertando una. (0,5 ptos).»</td></tr>
+        <tr><td>Final 2023</td><td data-label="Consigna" class="cita">«<mark>Crea una tabla.</mark> Presta atención al diseño. (0,5 ptos).»</td></tr>
+        <tr><td>Recuperatorio</td><td data-label="Consigna"><mark>Tabla real</mark> y su diseño (0,5 punto)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <section class="tarjeta" id="insertar">
+    <h3>Insertar la tabla</h3>
+    <ol class="pasos">
+      <li>Hacé clic en cualquier celda de los datos.</li>
+      <li><span class="ruta">Insertar &gt; Tabla</span> (o <span class="ruta">Ctrl + T</span>).</li>
+      <li>Revisá que el rango marque todos los datos, títulos incluidos.</li>
+      <li>Dejá tildado <span class="ruta">La tabla tiene encabezados</span> y aceptá.</li>
+    </ol>
+  </section>
+
+  <section class="tarjeta" id="diseno">
+    <h3>Elegir el diseño</h3>
+    <ol class="pasos">
+      <li>Con el cursor dentro de la tabla, aparece la pestaña <span class="ruta">Diseño de tabla</span>.</li>
+      <li>Elegí uno de los cuadritos de colores (∨ para ver más).</li>
+    </ol>
+  </section>
+
+  <div class="resta"><b>Resta puntos</b>
+    <ul><li>Destildar «La tabla tiene encabezados»: Excel agrega una fila de títulos «Columna1», «Columna2»… y los títulos reales quedan como datos.</li>
+    <li>Agregar una columna y dejar el título «Columna1»: escribí el título pegado a la tabla y se agranda sola.</li>
+    <li>Dejarla sin estilo cuando la consigna menciona el diseño (2023 y recuperatorio).</li></ul>
+  </div>
+</main>
+<dialog class="menu" id="menu" aria-label="Menú">
+  <div class="menu-cabecera">
+    <button class="menu-x" type="button" id="cerrarMenu" aria-label="Cerrar menú">&times;</button>
+  </div>
+  <nav id="menuNav"></nav>
+</dialog>
+<script>
+(() => {
+  const SECCIONES = [
+    { id: 'teoria', texto: 'Teoría', items: [
+      { id: 'tabla', texto: 'Edición de la tabla', pts: '0,5–1 pto', hijos: [
+        { id: 'insertar', href: 'insertar-tabla.html', texto: '1. Insertar la tabla y elegir el diseño' },
+        { id: 'formato', href: 'formato-inicio.html', texto: '2. Líneas, letra y tamaño desde Inicio' },
+        { id: 'nombre', href: 'cambiar-nombre-tabla.html', texto: '3. Cambiar el nombre' },
+      ] },
+      { id: 'lista', href: 'lista-desplegable.html', texto: 'Lista desplegable', pts: '1 pto' },
+      { id: 'moneda', href: 'formato-moneda.html', texto: 'Formato moneda', pts: '0,5 pto' },
+      { id: 'suma', href: 'suma.html', texto: 'SUMA' },
+      { id: 'porcentajes', href: 'porcentajes.html', texto: 'Porcentajes', pts: '1,5–4,5 ptos' },
+      { id: 'condicional', href: 'formato-condicional.html', texto: 'Formato condicional', pts: '3 ptos' },
+      { id: 'si-teoria', href: 'funcion-si.html', texto: 'Función SI con Y y O', pts: '3–5 ptos' },
+      { id: 'buscarv', href: 'buscarv.html', texto: 'BUSCARV', pts: '3 ptos' },
+    ] },
+    { id: 'ejercicios', texto: 'Ejercicios', items: [
+      { id: 'si', href: './', texto: '¿Qué SI usarías?' },
+    ] },
+  ];
+  /* Íconos de Lucide (lucide.dev, ISC) */
+  const AGARRE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="9" cy="5" r="1.6"/><circle cx="15" cy="5" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="19" r="1.6"/><circle cx="15" cy="19" r="1.6"/></svg>';
+  const FLECHA = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  const CLAVE = 'menu-orden-secciones';
+  const menu = document.getElementById('menu'), nav = document.getElementById('menuNav');
+  const actual = document.body.dataset.pagina;
+  let guardado = {};
+  try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g && typeof g === 'object' && !Array.isArray(g)) guardado = g; } catch (e) {}
+  const enlace = p => {
+    const a = document.createElement('a'); a.href = p.href; a.textContent = p.texto;
+    if (p.pts) { const s = document.createElement('span'); s.className = 'pts'; s.textContent = p.pts; a.append(s); }
+    if (p.id === actual) a.setAttribute('aria-current', 'page');
+    return a;
+  };
+  const mover = texto => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mover';
+    b.setAttribute('aria-label', 'Mover «' + texto + '»: arrastrá o usá las flechas arriba y abajo');
+    b.innerHTML = AGARRE; return b;
+  };
+  let ordenSec = [];
+  try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g && Array.isArray(g.secciones)) ordenSec = g.secciones.filter(id => SECCIONES.some(x => x.id === id)); } catch (e) {}
+  const idsSec = SECCIONES.map(x => x.id);
+  idsSec.forEach(id => { if (!ordenSec.includes(id)) ordenSec.push(id); });
+  ordenSec.forEach(idSec => {
+    const sec = SECCIONES.find(x => x.id === idSec);
+    const bloque = document.createElement('section'); bloque.className = 'menu-seccion'; bloque.dataset.seccion = sec.id;
+    const cab = document.createElement('div'); cab.className = 'sec-cabecera';
+    const h = document.createElement('h2'); h.id = 'sec-' + sec.id; h.textContent = sec.texto;
+    const ms = mover('la sección «' + sec.texto + '»'); ms.classList.add('mover-seccion');
+    cab.append(h, ms);
+    const lista = document.createElement('div'); lista.className = 'menu-lista'; lista.dataset.seccion = sec.id;
+    lista.setAttribute('aria-labelledby', h.id);
+    const ids = sec.items.map(p => p.id);
+    let orden = Array.isArray(guardado[sec.id]) ? guardado[sec.id].filter(id => ids.includes(id)) : [];
+    ids.forEach(id => { if (!orden.includes(id)) orden.push(id); });
+    orden.forEach(id => {
+      const p = sec.items.find(x => x.id === id);
+      const item = document.createElement('div'); item.dataset.id = id;
+      if (!p.hijos) { item.className = 'menu-item'; item.append(enlace(p), mover(p.texto)); lista.append(item); return; }
+      item.className = 'menu-grupo';
+      const fila = document.createElement('div'); fila.className = 'menu-item';
+      const abierto = p.hijos.some(x => x.id === actual);
+      const t = document.createElement('button'); t.type = 'button'; t.className = 'grupo';
+      t.setAttribute('aria-expanded', abierto); t.setAttribute('aria-controls', 'sub-' + id);
+      t.innerHTML = '<span></span><span class="pts"></span>' + FLECHA; t.firstChild.textContent = p.texto;
+      if (p.pts) t.querySelector('.pts').textContent = p.pts; else t.querySelector('.pts').remove();
+      const sub = document.createElement('div'); sub.className = 'sub'; sub.id = 'sub-' + id; sub.hidden = !abierto;
+      p.hijos.forEach(x => sub.append(enlace(x)));
+      t.onclick = () => { const v = t.getAttribute('aria-expanded') !== 'true'; t.setAttribute('aria-expanded', v); sub.hidden = !v; };
+      fila.append(t, mover(p.texto)); item.append(fila, sub); lista.append(item);
+    });
+    bloque.append(cab, lista); nav.append(bloque);
+  });
+  const guardar = () => {
+    const o = { secciones: [...nav.children].map(b => b.dataset.seccion) }; nav.querySelectorAll('.menu-lista').forEach(l => { o[l.dataset.seccion] = [...l.children].map(e => e.dataset.id); });
+    try { localStorage.setItem(CLAVE, JSON.stringify(o)); } catch (e) {}
+  };
+  nav.addEventListener('keydown', e => {
+    const b = e.target.closest('.mover'); if (!b) return;
+    const sec = b.classList.contains('mover-seccion');
+    const item = sec ? b.closest('.menu-seccion') : b.closest('[data-id]');
+    const cont = sec ? nav : item.parentElement;
+    if (e.key === 'ArrowUp' && item.previousElementSibling) cont.insertBefore(item, item.previousElementSibling);
+    else if (e.key === 'ArrowDown' && item.nextElementSibling) cont.insertBefore(item.nextElementSibling, item);
+    else return;
+    e.preventDefault(); guardar(); b.focus();
+  });
+  let arrastrado = null;
+  nav.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.mover'); if (!b) return;
+    e.preventDefault(); arrastrado = b.classList.contains('mover-seccion') ? b.closest('.menu-seccion') : b.closest('[data-id]'); arrastrado.classList.add('arrastrando');
+    b.setPointerCapture(e.pointerId);
+  });
+  nav.addEventListener('pointermove', e => {
+    if (!arrastrado) return;
+    const lista = arrastrado.classList.contains('menu-seccion') ? nav : arrastrado.parentElement;
+    const sig = [...lista.children].filter(x => x !== arrastrado)
+      .find(x => { const r = x.getBoundingClientRect(); return e.clientY < r.top + r.height / 2; });
+    if (sig) { if (arrastrado.nextElementSibling !== sig) lista.insertBefore(arrastrado, sig); }
+    else if (lista.lastElementChild !== arrastrado) lista.append(arrastrado);
+  });
+  const soltar = () => { if (!arrastrado) return; arrastrado.classList.remove('arrastrando'); arrastrado = null; guardar(); };
+  nav.addEventListener('pointerup', soltar);
+  nav.addEventListener('pointercancel', soltar);
+  document.getElementById('abrirMenu').onclick = () => menu.showModal();
+  document.getElementById('cerrarMenu').onclick = () => menu.close();
+  menu.addEventListener('click', e => {
+    if (e.target !== menu) return;
+    const r = menu.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) menu.close();
+  });
+})();
+</script>
+<script>
+(() => {
+  /* Imágenes por paso: se guardan en este navegador (IndexedDB). */
+  const pagina = document.body.dataset.pagina;
+  const secciones = [...document.querySelectorAll('section.tarjeta')].filter(s => s.querySelector('ol.pasos'));
+  if (!secciones.length || !window.indexedDB) return;
+  const abrir = new Promise((ok, mal) => {
+    const r = indexedDB.open('imagenes-pasos', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('imgs');
+    r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error);
+  });
+  abrir.catch(() => {});
+  const leer = async k => { let db; try { db = await abrir; } catch (e) { return []; } return new Promise(ok => { const q = db.transaction('imgs').objectStore('imgs').get(k); q.onsuccess = () => ok(q.result || []); q.onerror = () => ok([]); }); };
+  const escribir = async (k, v) => { let db; try { db = await abrir; } catch (e) { return; } return new Promise(ok => { const t = db.transaction('imgs', 'readwrite'); t.objectStore('imgs').put(v, k); t.oncomplete = ok; t.onerror = ok; }); };
+  const visor = document.createElement('dialog'); visor.className = 'visor'; visor.innerHTML = '<img alt="">';
+  visor.onclick = () => visor.close(); document.body.append(visor);
+  /* Íconos de Lucide (lucide.dev, ISC) */
+  const ICONO = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>';
+  const AGARRE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="9" cy="5" r="1.6"/><circle cx="15" cy="5" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="19" r="1.6"/><circle cx="15" cy="19" r="1.6"/></svg>';
+  const ANCHO = 320, MIN = 120;
+  let activa = null;
+  secciones.forEach((sec, n) => {
+    const clave = pagina + ':' + (sec.id || n);
+    const galeria = document.createElement('div'); galeria.className = 'galeria';
+    const zona = document.createElement('div'); zona.className = 'zona-img'; zona.tabIndex = 0; zona.setAttribute('role', 'button');
+    const input = document.createElement('input'); input.type = 'file'; input.accept = 'image/*'; input.multiple = true; input.hidden = true;
+    sec.append(galeria, zona, input);
+    let lista = [];
+    const guardar = () => escribir(clave, lista);
+    const tope = () => Math.max(MIN, galeria.clientWidth);
+    const figuras = () => [...galeria.querySelectorAll('figure')];
+    const pintar = () => {
+      galeria.replaceChildren(...lista.flatMap((item, i) => {
+        const f = document.createElement('figure'); f._item = item;
+        f.style.width = (item.ancho || ANCHO) + 'px';
+        const img = document.createElement('img'); img.src = URL.createObjectURL(item.blob); img.alt = 'Captura ' + (i + 1); img.draggable = false;
+        img.onclick = () => { visor.querySelector('img').src = img.src; visor.showModal(); };
+        const q = document.createElement('button'); q.type = 'button'; q.className = 'quitar'; q.setAttribute('aria-label', 'Quitar la captura ' + (i + 1)); q.innerHTML = '&times;';
+        q.onclick = () => { lista.splice(lista.indexOf(item), 1); pintar(); guardar(); };
+        f.append(img, q);
+        if (lista.length > 1) {
+          const m = document.createElement('button'); m.type = 'button'; m.className = 'mover-img';
+          m.setAttribute('aria-label', 'Mover la captura ' + (i + 1) + ': arrastrala; con el teclado, ← → cambian el orden, ↓ la pasa abajo y ↑ al lado'); m.innerHTML = AGARRE;
+          f.append(m);
+        }
+        ['izq', 'der'].forEach(lado => {
+          const h = document.createElement('div'); h.className = 'estirar ' + lado; h.tabIndex = 0; h.setAttribute('role', 'slider');
+          h.setAttribute('aria-label', 'Cambiar el ancho de la captura ' + (i + 1));
+          f.append(h);
+        });
+        if (item.abajo && i > 0) { const br = document.createElement('div'); br.className = 'salto'; return [br, f]; }
+        return [f];
+      }));
+      const hay = lista.length > 0;
+      zona.classList.toggle('chica', hay);
+      zona.innerHTML = ICONO + (hay ? '<b>Agregar más</b>' : '<b>Agregar imágenes</b><small>Pegala con Ctrl + V, arrastrala o hacé clic para elegirla</small>');
+      zona.setAttribute('aria-label', hay ? 'Agregar más imágenes' : 'Agregar imágenes');
+    };
+    /* Agrandar o achicar desde los bordes */
+    let est = null;
+    galeria.addEventListener('pointerdown', e => {
+      const h = e.target.closest('.estirar'); if (!h) return;
+      e.preventDefault(); const f = h.parentElement;
+      est = { f, h, x: e.clientX, w: f.offsetWidth, signo: h.classList.contains('izq') ? -1 : 1 };
+      f.classList.add('estirando'); h.setPointerCapture(e.pointerId);
+    });
+    galeria.addEventListener('pointermove', e => {
+      if (est) { const w = Math.round(Math.min(tope(), Math.max(MIN, est.w + est.signo * (e.clientX - est.x)))); est.f.style.width = w + 'px'; est.f._item.ancho = w; }
+    });
+    const soltarEst = () => { if (!est) return; est.f.classList.remove('estirando'); est = null; guardar(); };
+    galeria.addEventListener('pointerup', soltarEst); galeria.addEventListener('pointercancel', soltarEst);
+    galeria.addEventListener('keydown', e => {
+      const h = e.target.closest('.estirar');
+      if (h && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        e.preventDefault(); const f = h.parentElement;
+        const w = Math.min(tope(), Math.max(MIN, f.offsetWidth + (e.key === 'ArrowRight' ? 20 : -20)));
+        f.style.width = w + 'px'; f._item.ancho = w; guardar(); return;
+      }
+      const m = e.target.closest('.mover-img'); if (!m) return;
+      const item = m.parentElement._item, i = lista.indexOf(item);
+      if (e.key === 'ArrowLeft' && i > 0) { lista.splice(i, 1); lista.splice(i - 1, 0, item); }
+      else if (e.key === 'ArrowRight' && i < lista.length - 1) { lista.splice(i, 1); lista.splice(i + 1, 0, item); }
+      else if (e.key === 'ArrowDown' && i > 0 && !item.abajo) item.abajo = true;
+      else if (e.key === 'ArrowUp' && item.abajo) item.abajo = false;
+      else return;
+      e.preventDefault(); pintar(); guardar();
+      figuras()[lista.indexOf(item)].querySelector('.mover-img').focus();
+    });
+    /* Reordenar arrastrando */
+    let mov = null;
+    galeria.addEventListener('pointerdown', e => {
+      const m = e.target.closest('.mover-img'); if (!m) return;
+      e.preventDefault(); mov = m.parentElement; mov.classList.add('arrastrando'); m.setPointerCapture(e.pointerId);
+    });
+    let destino = null;
+    const marcar = (f, lado) => { figuras().forEach(x => delete x.dataset.caer); if (f) f.dataset.caer = lado; destino = f ? { f, lado } : null; };
+    galeria.addEventListener('pointermove', e => {
+      if (!mov) return;
+      const otras = figuras().filter(f => f !== mov);
+      const otra = otras.find(f => { const r = f.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
+      if (otra) {
+        const r = otra.getBoundingClientRect();
+        const y = (e.clientY - r.top) / r.height;
+        marcar(otra, y < 0.3 ? 'arriba' : y > 0.7 ? 'abajo' : (e.clientX < r.left + r.width / 2 ? 'izq' : 'der'));
+      } else if (otras.length && e.clientY < Math.min(...otras.map(f => f.getBoundingClientRect().top))) {
+        marcar(otras[0], 'arriba');
+      } else if (otras.length && e.clientY > Math.max(...otras.map(f => f.getBoundingClientRect().bottom))) {
+        marcar(otras[otras.length - 1], 'abajo');
+      } else marcar(null);
+    });
+    const soltarMov = () => {
+      if (!mov) return;
+      const item = mov._item; mov.classList.remove('arrastrando'); mov = null;
+      if (destino) {
+        const t = destino.f._item, lado = destino.lado;
+        lista.splice(lista.indexOf(item), 1);
+        const j = lista.indexOf(t);
+        if (lado === 'izq') { lista.splice(j, 0, item); item.abajo = t.abajo; t.abajo = false; }
+        else if (lado === 'der') { lista.splice(j + 1, 0, item); item.abajo = false; }
+        else if (lado === 'arriba') { lista.splice(j, 0, item); item.abajo = t.abajo; t.abajo = true; }
+        else { lista.splice(j + 1, 0, item); item.abajo = true; }
+        if (lista[0]) lista[0].abajo = false;
+      }
+      marcar(null); pintar(); guardar();
+    };
+    galeria.addEventListener('pointerup', soltarMov); galeria.addEventListener('pointercancel', soltarMov);
+    const sumar = archivos => {
+      const nuevas = [...archivos].filter(f => f.type.startsWith('image/')).map(blob => ({ blob, ancho: null }));
+      if (!nuevas.length) return;
+      lista = lista.concat(nuevas); pintar(); guardar();
+    };
+    zona.onclick = () => input.click();
+    zona.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } };
+    input.onchange = () => { sumar(input.files); input.value = ''; };
+    zona.ondragover = e => { e.preventDefault(); zona.classList.add('encima'); };
+    zona.ondragleave = () => zona.classList.remove('encima');
+    zona.ondrop = e => { e.preventDefault(); zona.classList.remove('encima'); sumar(e.dataTransfer.files); };
+    zona.onfocus = () => { activa = sumar; };
+    sec.addEventListener('mouseenter', () => { activa = sumar; });
+    leer(clave).then(v => {
+      if (!Array.isArray(v) || !v.length) return;
+      lista = v.map(x => x instanceof Blob ? { blob: x, ancho: null } : x).filter(x => x && x.blob).concat(lista); pintar();
+    });
+    pintar();
+  });
+  document.addEventListener('paste', e => {
+    if (!activa || e.target.closest('input, textarea')) return;
+    const imgs = [...(e.clipboardData?.files || [])].filter(f => f.type.startsWith('image/'));
+    if (imgs.length) { e.preventDefault(); activa(imgs); }
+  });
+})();</script>
+</body>
+</html>
